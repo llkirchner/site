@@ -190,6 +190,25 @@
     .invbar,.invactions,.invtip{display:none !important;}
     .paper{box-shadow:none !important;border-radius:0 !important;padding:0 !important;}
   }
+
+  /* ---- scan counting ---- */
+  #scanDoc{display:none;position:fixed;inset:0;z-index:450;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 12px calc(40px + env(safe-area-inset-bottom));}
+  #scanDoc.open{display:block;}
+  .scwrap{max-width:640px;margin:0 auto;}
+  .sccam{position:relative;background:#000;border-radius:12px;overflow:hidden;width:100%;height:min(42vh,360px);}
+  .sccam video{width:100%;height:100%;object-fit:cover;display:block;}
+  .scaim{position:absolute;left:12%;right:12%;top:24%;bottom:24%;border:3px solid var(--gold);border-radius:10px;
+    box-shadow:0 0 0 2000px rgba(0,0,0,.28);pointer-events:none;}
+  .sccammsg{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-size:14.5px;color:#fff;
+    background:rgba(0,0,0,.6);border-radius:8px;padding:6px 8px;}
+  .sclast{min-height:62px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:10px;}
+  .sclast.flash{animation:scflash .7s ease-out;}
+  @keyframes scflash{0%{background:#2f7a45;border-color:var(--green);}100%{background:var(--card);border-color:var(--line);}}
+  .sctitle{font-weight:800;font-size:19px;}
+  .sccount{min-width:54px;background:var(--card2);border:1px solid var(--gold);color:var(--gold);border-radius:8px;
+    padding:6px 8px;font-size:17px;font-weight:800;}
+  .scanrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-4px 0 14px;}
 </style>
 </head>
 <body>
@@ -199,7 +218,7 @@
 <header>
   <div class="brand">
     <h1>The Book Box</h1>
-    <div class="tag">INVENTORY&nbsp;·&nbsp;EVENTS&nbsp;·&nbsp;CONSIGNMENT</div>
+    <div class="tag">INVENTORY&nbsp;·&nbsp;EVENTS&nbsp;·&nbsp;CONSIGNMENT&nbsp;·&nbsp;SCAN</div>
   </div>
   <div class="row" style="gap:6px;">
     <button class="bkbtn" onclick="exportBackup()">Backup&nbsp;⬇</button>
@@ -226,6 +245,7 @@
 <div id="ovl" onclick="closeSheet(event)"><div id="sheet" onclick="event.stopPropagation()"></div></div>
 <div id="toast"><span id="toastMsg" class="grow"></span><button id="toastBtn">UNDO</button></div>
 <div id="invDoc"></div>
+<div id="scanDoc"></div>
 <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -294,6 +314,7 @@ function dedupeBooks(s){
     var keep=prev, drop=b;
     if(score(b)>score(prev) || (score(b)===score(prev) && (b.up||0)>(prev.up||0))){ keep=b; drop=prev; }
     if(num(drop.copies)>num(keep.copies)){ keep.copies=num(drop.copies); keep.up=Date.now(); }
+    if(drop.isbn && !keep.isbn){ keep.isbn=drop.isbn; keep.up=Date.now(); }
     if(keep!==prev){ res[res.indexOf(prev)]=keep; seen[k]=keep; }
     if(s.tomb && s.tomb.books && s.tomb.books.indexOf(drop.id)<0) s.tomb.books.push(drop.id);
     changed=true;
@@ -393,6 +414,8 @@ function rBooks(){
   var totOut=S.placements.reduce(function(s,p){ return s+p.qty; },0);
   var h='<div class="statline">'+order.length+' title'+(order.length===1?'':'s')+' · '+totCopies+' on hand'+(totOut>0?' · \ud83d\udddd\ufe0f '+totOut+' at shops':'')+'</div>';
   h+='<button class="bigbtn" onclick="bookForm(\'add\')">＋ Add a book</button>';
+  h+='<div class="scanrow"><button class="mini" onclick="startScan(\'count\')">📷 Count my stock</button>'
+    +'<button class="mini" onclick="startScan(\'receive\')">📦 Receive shipment</button></div>';
   order.forEach(function(k){
     var rows=groups[k], title=rows[0].title;
     h+='<div class="card"><h2 style="margin:0 0 6px;font-size:19px;">'+esc(title)+'</h2>';
@@ -403,6 +426,7 @@ function rBooks(){
       h+='<div class="fmt">'
         +'<div class="row"><span class="fmtname">'+esc(b.format)+'</span><span class="grow"></span>'
         +(num(b.retail)>0?'<span class="pricebig serif">'+fmt(b.retail)+'</span>':'')+'</div>'
+        +(b.isbn?'<div class="tiny">barcode '+esc(b.isbn)+'</div>':'')
         +(num(b.retail)>0 ? (cost>0?'<div class="tiny">cost '+fmt(cost)+' each</div>':'')
                           : '<div class="tiny" style="color:var(--amber)">Tap Edit to set your price</div>')
         +'<div class="row" style="margin-top:8px;">'
@@ -431,7 +455,8 @@ function bookForm(mode, id){
     copies: (mode==="edit"||mode==="copies") && b ? b.copies : "",
     wholesale: (mode==="edit"||mode==="copies") && b ? b.wholesale : "",
     taxship: (mode==="edit"||mode==="copies") && b ? b.taxship : "",
-    retail: (mode==="edit"||mode==="copies") && b ? b.retail : ""
+    retail: (mode==="edit"||mode==="copies") && b ? b.retail : "",
+    isbn: (mode==="edit"||mode==="copies") && b ? (b.isbn||"") : ""
   };
   var opts=FORMATS.map(function(f){ return '<option'+(f===pre.format?' selected':'')+'>'+f+'</option>'; }).join("");
   var h='<h2>'+title+'</h2>';
@@ -450,6 +475,8 @@ function bookForm(mode, id){
    +'</div>'
    +'<label>Retail price (what you charge)</label><input id="f-retail" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(pre.retail)+'" placeholder="0.00">'
    +'<div class="calc" id="f-calc"></div>'
+   +'<label>ISBN / barcode (optional)</label><input id="f-isbn" inputmode="numeric" autocomplete="off" value="'+esc(pre.isbn)+'" placeholder="978… from the back cover">'
+   +'<div class="tiny">Easier: leave blank and scan the book once. Book Box will ask which book it is.</div>'
    +'<div class="row" style="margin-top:16px;">'
    +'<button class="mini grow" onclick="dismissSheet()">Cancel</button>'
    +'<button class="bigbtn grow" style="margin:0;" onclick="saveBook(\''+mode+'\',\''+(id||"")+'\')">Save</button>'
@@ -477,16 +504,18 @@ function saveBook(mode, id){
   if(!t){ alert("The book needs a title."); return; }
   var copies=Math.max(0, Math.round(num($("f-copies").value)));
   var ws=num($("f-ws").value), ts=num($("f-ts").value), r=num($("f-retail").value);
+  var isbnRaw=$("f-isbn").value.trim(), isbn=isbnRaw?normCode(isbnRaw):"";
+  if(isbnRaw && !isbn){ alert("That ISBN doesn’t check out. Look at the digits again, or leave it blank and scan the book instead."); return; }
   if(mode==="edit"||mode==="copies"){
     var b=bookById(id);
     // if title/format changed, guard against duplicate
     var dup=S.books.some(function(o){ return o.id!==id && o.title.trim().toLowerCase()===t.toLowerCase() && o.format===f; });
     if(dup){ alert("You already have "+t+" in "+f+". Edit that one instead."); return; }
-    b.title=t; b.format=f; b.copies=copies; b.wholesale=ws; b.taxship=ts; b.retail=r; b.up=Date.now();
+    b.title=t; b.format=f; b.copies=copies; b.wholesale=ws; b.taxship=ts; b.retail=r; b.isbn=isbn; b.up=Date.now();
   } else {
     var dup2=S.books.some(function(o){ return o.title.trim().toLowerCase()===t.toLowerCase() && o.format===f; });
     if(dup2){ alert("You already have "+t+" in "+f+". Use Edit or Add copies on that row."); return; }
-    S.books.push({id:uid(), title:t, format:f, copies:copies, wholesale:ws, taxship:ts, retail:r, up:Date.now()});
+    S.books.push({id:uid(), title:t, format:f, copies:copies, wholesale:ws, taxship:ts, retail:r, isbn:isbn, up:Date.now()});
   }
   save(); dismissSheet(); render();
 }
@@ -542,6 +571,7 @@ function rEventDetail(){
   var h='<button class="back" onclick="go(\'events\')">‹ Events</button>'
     +'<h2 style="margin:0;">'+esc(ev.name)+'</h2>'
     +'<div class="statline">'+fmtDate(ev.date)+' &nbsp;·&nbsp; <b style="color:var(--gold)">'+n+' sold — '+fmt(rev)+'</b></div>'
+    +eventScanCard(ev)
     +'<div class="tiny" style="margin-bottom:10px;">Tap a tile = 1 sold at retail. Mis-tap? Hit UNDO.</div><div class="tiles">';
   var books=S.books.slice().reverse(); // newest first
   books.forEach(function(b){
@@ -1538,6 +1568,637 @@ function exportInvoicesCSV(){
                t.ship.toFixed(2), t.total.toFixed(2), i.status, i.paidDate||""]);
   });
   download("book-box-invoices-"+today()+".csv", rows.map(function(r){ return r.map(csvEsc).join(","); }).join("\r\n"), "text/csv");
+}
+
+/* ================= barcode reading (EAN-13 / UPC-A, works offline) ================= */
+var EAN_L=[[3,2,1,1],[2,2,2,1],[2,1,2,2],[1,4,1,1],[1,1,3,2],[1,2,3,1],[1,1,1,4],[1,3,1,2],[1,2,1,3],[3,1,1,2]];
+var EAN_PAR={"LLLLLL":0,"LLGLGG":1,"LLGGLG":2,"LLGGGL":3,"LGLLGG":4,"LGGLLG":5,"LGGGLL":6,"LGLGLG":7,"LGLGGL":8,"LGGLGL":9};
+
+function eanCheckOK(code){
+  if(!/^\d{13}$/.test(code)) return false;
+  var s=0;
+  for(var i=0;i<12;i++) s+=(+code[i])*(i%2?3:1);
+  return (10-s%10)%10===+code[12];
+}
+/* best digit for 4 run widths; returns {d, par, err} */
+function eanDigit(w, allowG){
+  var s=w[0]+w[1]+w[2]+w[3];
+  if(s<=0) return null;
+  var n=[w[0]*7/s, w[1]*7/s, w[2]*7/s, w[3]*7/s];
+  var best=null, second=9;
+  for(var d=0; d<10; d++){
+    var p=EAN_L[d];
+    var e=Math.abs(n[0]-p[0])+Math.abs(n[1]-p[1])+Math.abs(n[2]-p[2])+Math.abs(n[3]-p[3]);
+    if(!best || e<best.err){ if(best) second=Math.min(second,best.err); best={d:d,par:"L",err:e}; } else second=Math.min(second,e);
+    if(allowG){
+      var eg=Math.abs(n[0]-p[3])+Math.abs(n[1]-p[2])+Math.abs(n[2]-p[1])+Math.abs(n[3]-p[0]);
+      if(eg<best.err){ second=Math.min(second,best.err); best={d:d,par:"G",err:eg}; } else second=Math.min(second,eg);
+    }
+  }
+  if(best.err>1.6) return null;
+  best.margin=second-best.err;
+  return best;
+}
+/* runs: widths, colors alternate; dark0: true if runs[0] is dark */
+function eanFromRuns(runs, dark0){
+  for(var i=1; i+58<runs.length; i++){
+    var isDark = ((i%2===0)===dark0);
+    if(!isDark) continue;
+    var m=(runs[i]+runs[i+1]+runs[i+2])/3;
+    if(runs[i-1] < 2.5*m) continue;                       // quiet zone
+    var ok=true;
+    for(var g=0; g<3; g++){ if(runs[i+g]<0.4*m || runs[i+g]>1.9*m){ ok=false; break; } }
+    if(!ok) continue;
+    var W=0; for(var k=0;k<59;k++) W+=runs[i+k];
+    var M=W/95;
+    if(m<0.55*M || m>1.7*M) continue;
+    for(g=27; g<32; g++){ if(runs[i+g]<0.35*M || runs[i+g]>2.0*M){ ok=false; break; } }
+    for(g=56; g<59 && ok; g++){ if(runs[i+g]<0.35*M || runs[i+g]>2.0*M) ok=false; }
+    if(!ok) continue;
+    if(i+59<runs.length && runs[i+59] < 2.5*M) continue;  // trailing quiet zone
+    var digits=[], par="", errSum=0;
+    for(var j=0; j<12 && ok; j++){
+      var st = j<6 ? i+3+j*4 : i+32+(j-6)*4;
+      var w=[runs[st],runs[st+1],runs[st+2],runs[st+3]];
+      var s=w[0]+w[1]+w[2]+w[3];
+      if(s<4.6*M || s>9.4*M){ ok=false; break; }
+      var r=eanDigit(w, j<6);
+      if(!r || r.margin<0.12){ ok=false; break; }
+      digits.push(r.d); errSum+=r.err;
+      if(j<6) par+=r.par;
+    }
+    if(!ok) continue;
+    var first=EAN_PAR[par];
+    if(first===undefined) continue;
+    var code=String(first)+digits.join("");
+    if(eanCheckOK(code)) return code;
+  }
+  return null;
+}
+/* one line of brightness values -> code or null (tries both directions) */
+function eanScanLine(lum){
+  var n=lum.length; if(n<120) return null;
+  var k=Math.max(12, Math.round(n/18));
+  var pre=new Float64Array(n+1);
+  for(var x=0;x<n;x++) pre[x+1]=pre[x]+lum[x];
+  var mn=255, mx=0;
+  for(x=0;x<n;x++){ if(lum[x]<mn) mn=lum[x]; if(lum[x]>mx) mx=lum[x]; }
+  if(mx-mn<40) return null;
+  var floor=(mx-mn)*0.06;
+  var runs=[], dark0=null, cur=null, len=0;
+  for(x=0;x<n;x++){
+    var a=Math.max(0,x-k), b=Math.min(n,x+k+1);
+    var mean=(pre[b]-pre[a])/(b-a);
+    var d = lum[x] < mean - floor*0.15;
+    if(cur===null){ cur=d; dark0=d; len=1; }
+    else if(d===cur) len++;
+    else { runs.push(len); cur=d; len=1; }
+  }
+  runs.push(len);
+  return eanBothWays(runs, dark0) || eanScanLineEdges(lum, mx-mn);
+}
+function eanBothWays(runs, dark0){
+  var c=eanFromRuns(runs, dark0);
+  if(c) return c;
+  var rr=runs.slice().reverse();
+  var darkR = (runs.length%2===1) ? dark0 : !dark0;
+  return eanFromRuns(rr, darkR);
+}
+/* edge-based reading: survives blur that merges thin spaces when thresholding */
+function eanScanLineEdges(lum, range){
+  var n=lum.length, s=new Float64Array(n), x;
+  for(x=1;x<n-1;x++) s[x]=(lum[x-1]+2*lum[x]+lum[x+1])/4;
+  s[0]=lum[0]; s[n-1]=lum[n-1];
+  var g=new Float64Array(n);
+  for(x=1;x<n-1;x++) g[x]=s[x+1]-s[x-1];
+  var T=Math.max(4, range*0.05);
+  var edges=[];   // {p: position, sg: -1 light->dark, +1 dark->light, m: strength}
+  for(x=2;x<n-2;x++){
+    var v=g[x], a=Math.abs(v);
+    if(a<T) continue;
+    if(a>=Math.abs(g[x-1]) && a>Math.abs(g[x+1])){
+      var y0=Math.abs(g[x-1]), y1=a, y2=Math.abs(g[x+1]);
+      var den=y0-2*y1+y2, off=den!==0 ? 0.5*(y0-y2)/den : 0;
+      if(off>0.5) off=0.5; if(off<-0.5) off=-0.5;
+      var e={p:x+off, sg:v>0?1:-1, m:a};
+      var last=edges[edges.length-1];
+      if(last && last.sg===e.sg){ if(e.m>last.m) edges[edges.length-1]=e; }
+      else edges.push(e);
+    }
+  }
+  if(edges.length<60) return null;
+  var runs=[edges[0].p];
+  for(var i=1;i<edges.length;i++) runs.push(edges[i].p-edges[i-1].p);
+  runs.push(n-edges[edges.length-1].p);
+  var dark0 = edges[0].sg>0;   // first edge going light means we started dark
+  return eanBothWays(runs, dark0);
+}
+/* ImageData -> list of codes found (each with how many lines agreed) */
+function eanScanImage(img){
+  var w=img.width, h=img.height, d=img.data, found={};
+  function lumAt(x,y){ var p=(y*w+x)*4; return d[p]*0.299+d[p+1]*0.587+d[p+2]*0.114; }
+  var rows=22, cols=22, line, c, y, x;
+  for(var r=0;r<rows;r++){
+    y=Math.round(h*(0.2+0.6*r/(rows-1)));
+    line=new Float64Array(w);
+    for(x=0;x<w;x++) line[x]=lumAt(x,y);
+    c=eanScanLine(line); if(c) found[c]=(found[c]||0)+1;
+  }
+  for(var q=0;q<cols;q++){
+    x=Math.round(w*(0.2+0.6*q/(cols-1)));
+    line=new Float64Array(h);
+    for(y=0;y<h;y++) line[y]=lumAt(x,y);
+    c=eanScanLine(line); if(c) found[c]=(found[c]||0)+1;
+  }
+  return found;
+}
+/* typed/scanned text -> 13-digit code or null (accepts ISBN-13, UPC-A, ISBN-10) */
+function normCode(t){
+  t=String(t||"").toUpperCase().replace(/[^0-9X]/g,"");
+  if(/^\d{12}$/.test(t)) t="0"+t;
+  if(/^\d{9}[\dX]$/.test(t)){
+    var s=0; for(var i=0;i<9;i++) s+=(+t[i])*(10-i);
+    var c10=t[9]==="X"?10:+t[9];
+    if((s+c10)%11!==0) return null;
+    var b="978"+t.slice(0,9), s2=0;
+    for(i=0;i<12;i++) s2+=(+b[i])*(i%2?3:1);
+    return b+((10-s2%10)%10);
+  }
+  if(/^\d{13}$/.test(t) && eanCheckOK(t)) return t;
+  return null;
+}
+
+/* ================= SCAN COUNTING ================= */
+/* modes: count = full stock count, receive = new shipment, pack = start of event, left = end of event */
+var SCAN_KEY="llk_scan_session";
+var SC=null;           // current scan session
+var CAM={stream:null, timer:null, det:null, canvas:null, busy:false, recent:{}, lock:{}, audio:null, wake:null};
+var SCAN_MODES={
+  count:{title:"Count my stock", help:"Scan every book you have on hand, one at a time. Copies at consignment shops are tracked separately, so leave those out.", done:"Review count"},
+  receive:{title:"Receive a shipment", help:"Scan each new book as you unbox it. For a sealed carton, scan one copy and tap its number to type the total.", done:"Review shipment"},
+  pack:{title:"Scan what you’re bringing", help:"Scan each book as it goes in the box for this event.", done:"Save what I’m bringing"},
+  left:{title:"Scan what’s left", help:"Scan each book that’s coming home. Book Box works out what sold.", done:"See what sold"}
+};
+
+function bookByCode(code){
+  return S.books.filter(function(b){ return (b.isbn||"")===code; });
+}
+function scanSave(){ try{ if(SC) localStorage.setItem(SCAN_KEY, JSON.stringify(SC)); else localStorage.removeItem(SCAN_KEY); }catch(e){} }
+function scanTotal(){ var t=0; for(var k in SC.tally) t+=SC.tally[k]; return t; }
+function evById(id){ var ev=null; S.events.forEach(function(e){ if(e.id===id) ev=e; }); return ev; }
+
+function startScan(mode, eventId){
+  var saved=null;
+  try{ saved=JSON.parse(localStorage.getItem(SCAN_KEY)||"null"); }catch(e){}
+  if(saved && saved.tally && Object.keys(saved.tally).length){
+    var lbl=SCAN_MODES[saved.mode] ? SCAN_MODES[saved.mode].title : "scan";
+    var n=0; for(var k in saved.tally) n+=saved.tally[k];
+    if(confirm("You have an unfinished scan (“"+lbl+"”, "+n+" books). Pick up where you left off?")){
+      SC=saved; openScanUI(); return;
+    }
+  }
+  SC={mode:mode, eventId:eventId||null, tally:{}, log:[], pref:{}, started:Date.now()};
+  scanSave(); openScanUI();
+}
+
+function openScanUI(){
+  var m=SCAN_MODES[SC.mode], ev=SC.eventId?evById(SC.eventId):null;
+  var h='<div class="scwrap">'
+    +'<div class="invbar"><button class="back" onclick="scanClose()">‹ Close</button><span class="grow"></span>'
+    +'<b style="color:var(--gold);">'+esc(m.title)+'</b></div>'
+    +(ev?'<div class="sub" style="margin:-6px 0 8px;">'+esc(ev.name)+' · '+fmtDate(ev.date)+'</div>':'')
+    +'<div id="scCam" class="sccam"><video id="scVid" playsinline muted autoplay></video><div class="scaim"></div>'
+    +'<div id="scCamMsg" class="sccammsg">Starting camera…</div></div>'
+    +'<div id="scLast" class="sclast"><span class="tiny">'+esc(m.help)+'</span></div>'
+    +'<div class="row" style="margin-top:8px;"><input id="scType" inputmode="numeric" autocomplete="off" placeholder="Type an ISBN, or use a Bluetooth scanner" onkeydown="if(event.key===\'Enter\'){scanTyped();}">'
+    +'<button class="mini" onclick="scanTyped()">Add</button></div>'
+    +'<div class="row" style="margin-top:8px;"><div class="grow statline" id="scTot" style="margin:0;"></div>'
+    +'<button class="mini" onclick="scanUndo()">Undo last</button></div>'
+    +'<button class="ghost" style="margin:6px 0 4px;" onclick="scanHandPick()">＋ Add a book that won’t scan</button>'
+    +'<div id="scList"></div>'
+    +'<button class="bigbtn" style="margin-top:14px;" onclick="scanFinish()">'+esc(m.done)+'</button>'
+    +'<button class="ghost" onclick="scanDiscard()">Discard this scan</button>'
+    +'</div>';
+  $("scanDoc").innerHTML=h;
+  $("scanDoc").classList.add("open");
+  document.body.classList.add("invopen");
+  scanRenderList();
+  camStart();
+  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){ CAM.wake=w; },function(){}); }catch(e){}
+}
+function scanHide(){
+  camStop();
+  $("scanDoc").classList.remove("open");
+  $("scanDoc").innerHTML="";
+  document.body.classList.remove("invopen");
+  try{ if(CAM.wake){ CAM.wake.release(); CAM.wake=null; } }catch(e){}
+}
+function scanClose(){
+  scanHide(); render();
+  if(SC && scanTotal()>0) toast("Scan saved. Tap the same scan button to pick it up again.");
+  else { SC=null; scanSave(); }
+}
+function scanDiscard(){
+  if(scanTotal()>0 && !confirm("Throw away this scan ("+scanTotal()+" books)? Nothing has been changed yet.")) return;
+  SC=null; scanSave(); scanHide(); render();
+}
+
+function scanRenderList(){
+  var ids=Object.keys(SC.tally).filter(function(id){ return SC.tally[id]>0; });
+  var titles=ids.length;
+  $("scTot").innerHTML='<b style="color:var(--gold);font-size:20px;">'+scanTotal()+'</b> book'+(scanTotal()===1?'':'s')+' · '+titles+' title'+(titles===1?'':'s');
+  ids.sort(function(a,b){ var x=bookById(a), y=bookById(b); return ((x&&x.title)||"").localeCompare((y&&y.title)||""); });
+  var h="";
+  ids.forEach(function(id){
+    var b=bookById(id); if(!b) return;
+    h+='<div class="saleline"><div class="grow">'+esc(b.title)+' <span class="tiny">'+esc(shortFmt(b.format))+'</span></div>'
+      +'<button class="x" style="color:var(--ink);" onclick="scanAdj(\''+id+'\',-1)">−</button>'
+      +'<button class="sccount" onclick="scanSetN(\''+id+'\')">'+SC.tally[id]+'</button>'
+      +'<button class="x" style="color:var(--ink);" onclick="scanAdj(\''+id+'\',1)">＋</button></div>';
+  });
+  if(!ids.length) h='<div class="tiny" style="padding:6px 0;">Nothing scanned yet.</div>';
+  $("scList").innerHTML=h;
+}
+function scanAdd(bookId, n, quiet){
+  n=n||1;
+  SC.tally[bookId]=(SC.tally[bookId]||0)+n;
+  for(var i=0;i<n;i++) SC.log.push(bookId);
+  if(SC.log.length>500) SC.log=SC.log.slice(-500);
+  scanSave(); scanRenderList();
+  var b=bookById(bookId);
+  if(!quiet && b){
+    var el=$("scLast");
+    if(el){
+      el.innerHTML='<div class="sctitle">'+esc(b.title)+'</div><div class="sub">'+esc(b.format)+' · <b style="color:var(--gold);">'+SC.tally[bookId]+' scanned</b></div>';
+      el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    }
+    beep(true);
+  }
+}
+function scanAdj(id, d){
+  var v=Math.max(0,(SC.tally[id]||0)+d);
+  if(d>0) SC.log.push(id);
+  else { var j=SC.log.lastIndexOf(id); if(j>=0) SC.log.splice(j,1); }
+  SC.tally[id]=v; if(!v) delete SC.tally[id];
+  scanSave(); scanRenderList();
+}
+function scanSetN(id){
+  var b=bookById(id);
+  var v=prompt("How many of “"+(b?b.title:"")+"” ("+(b?b.format:"")+")?", SC.tally[id]||0);
+  if(v===null) return;
+  var n=Math.max(0,Math.round(num(v)));
+  SC.log=SC.log.filter(function(x){ return x!==id; });
+  for(var i=0;i<n;i++) SC.log.push(id);
+  if(n) SC.tally[id]=n; else delete SC.tally[id];
+  scanSave(); scanRenderList();
+}
+function scanUndo(){
+  var id=SC.log.pop();
+  if(!id){ toast("Nothing to undo."); return; }
+  SC.tally[id]=Math.max(0,(SC.tally[id]||0)-1); if(!SC.tally[id]) delete SC.tally[id];
+  scanSave(); scanRenderList();
+  var b=bookById(id);
+  $("scLast").innerHTML='<span class="sub">Removed one '+esc(b?b.title:"")+'.</span>';
+}
+
+/* a code arrived (camera, Bluetooth scanner, or typed) */
+function scanCode(code){
+  if(!SC || $("ovl").classList.contains("open")) return;
+  var hits=bookByCode(code);
+  if(SC.pref[code] && bookById(SC.pref[code])) { scanAdd(SC.pref[code]); return; }
+  if(hits.length===1){ scanAdd(hits[0].id); return; }
+  beep(false);
+  if(hits.length>1){
+    var h='<h2>Which one is this?</h2><div class="sub">More than one format uses barcode '+esc(code)+'. Book Box will remember your pick for the rest of this scan.</div>';
+    hits.forEach(function(b){ h+='<button class="bigbtn" style="margin-top:10px;" onclick="scanPick(\''+code+'\',\''+b.id+'\')">'+esc(b.title)+' — '+esc(b.format)+'</button>'; });
+    h+='<button class="ghost" onclick="dismissSheet()">Skip</button>';
+    openSheet(h); return;
+  }
+  scanLinkForm(code);
+}
+function scanPick(code, bookId){ SC.pref[code]=bookId; dismissSheet(); scanAdd(bookId); }
+function scanLinkForm(code){
+  var noCode=S.books.filter(function(b){ return !b.isbn; }), withCode=S.books.filter(function(b){ return b.isbn; });
+  var opts='<option value="">— choose the book —</option>';
+  noCode.concat(withCode).forEach(function(b){
+    opts+='<option value="'+b.id+'">'+esc(b.title)+' — '+esc(b.format)+(b.isbn?' (has a barcode already)':'')+'</option>';
+  });
+  var fo=FORMATS.map(function(f){ return '<option>'+f+'</option>'; }).join("");
+  openSheet('<h2>New barcode</h2><div class="sub">'+esc(code)+' isn’t linked to a book yet. Link it once and every copy scans from now on.</div>'
+    +'<label>This barcode is…</label><select id="sl-book">'+opts+'</select>'
+    +'<button class="bigbtn" style="margin-top:12px;" onclick="scanLinkSave(\''+code+'\')">Link and count it</button>'
+    +'<div class="secthead serif" style="margin-top:6px;">Or add it as a new book</div>'
+    +'<label>Title</label><input id="sl-title" placeholder="Book title">'
+    +'<label>Format</label><select id="sl-format">'+fo+'</select>'
+    +'<button class="mini" style="width:100%;margin-top:10px;" onclick="scanLinkNew(\''+code+'\')">Add new book and count it</button>'
+    +'<button class="ghost" style="margin-top:10px;" onclick="dismissSheet()">Skip this one</button>');
+}
+function scanLinkSave(code){
+  var b=bookById($("sl-book").value);
+  if(!b){ alert("Pick the book this barcode belongs to."); return; }
+  if(b.isbn && b.isbn!==code && !confirm(b.title+" ("+b.format+") already has barcode "+b.isbn+". Replace it with "+code+"?")) return;
+  b.isbn=code; b.up=Date.now(); save();
+  SC.pref[code]=b.id;
+  dismissSheet(); scanAdd(b.id);
+}
+function scanLinkNew(code){
+  var t=$("sl-title").value.trim(), f=$("sl-format").value;
+  if(!t){ alert("The book needs a title."); return; }
+  var dup=null; S.books.forEach(function(o){ if(o.title.trim().toLowerCase()===t.toLowerCase() && o.format===f) dup=o; });
+  if(dup){ alert("You already have "+t+" in "+f+". Pick it from the list above instead."); return; }
+  var b={id:uid(), title:t, format:f, copies:0, wholesale:0, taxship:0, retail:0, isbn:code, up:Date.now()};
+  S.books.push(b); save();
+  SC.pref[code]=b.id;
+  dismissSheet(); scanAdd(b.id);
+  toast("Added "+t+". Set its price later under Books → Edit.");
+}
+function scanTyped(){
+  var el=$("scType"), code=normCode(el.value);
+  if(!code){ alert("That doesn’t look like a valid ISBN or barcode number. Check the digits."); return; }
+  el.value=""; el.blur();
+  scanCode(code);
+}
+function scanHandPick(){
+  openSheet('<h2>Add by hand</h2><div class="sub">For copies with no barcode, or a barcode that won’t read.</div>'
+    +'<label>Book</label><select id="hp-book">'+bookOptions()+'</select>'
+    +'<label>How many</label><input id="hp-qty" type="number" inputmode="numeric" min="1" step="1" value="1">'
+    +'<div class="row" style="margin-top:16px;"><button class="mini grow" onclick="dismissSheet()">Cancel</button>'
+    +'<button class="bigbtn grow" style="margin:0;" onclick="scanHandSave()">Add</button></div>');
+}
+function scanHandSave(){
+  var b=bookById($("hp-book").value); if(!b) return;
+  var q=Math.max(1,Math.round(num($("hp-qty").value)));
+  dismissSheet(); scanAdd(b.id, q, true);
+  $("scLast").innerHTML='<div class="sctitle">'+esc(b.title)+'</div><div class="sub">'+esc(b.format)+' · added '+q+' by hand</div>';
+}
+
+/* ---------- feedback ---------- */
+function beep(good){
+  try{
+    if(!CAM.audio){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; CAM.audio=new AC(); }
+    var ac=CAM.audio; if(ac.state==="suspended") ac.resume();
+    var tones=good?[[1046,0,0.09]]:[[330,0,0.12],[262,0.15,0.16]];
+    tones.forEach(function(t){
+      var o=ac.createOscillator(), g=ac.createGain();
+      o.frequency.value=t[0]; o.type="sine";
+      g.gain.setValueAtTime(0.0001, ac.currentTime+t[1]);
+      g.gain.exponentialRampToValueAtTime(0.25, ac.currentTime+t[1]+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime+t[1]+t[2]);
+      o.connect(g); g.connect(ac.destination); o.start(ac.currentTime+t[1]); o.stop(ac.currentTime+t[1]+t[2]+0.02);
+    });
+  }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate(good?40:[60,40,60]); }catch(e){}
+}
+
+/* ---------- camera ---------- */
+function camMsg(t){ var e=$("scCamMsg"); if(e){ e.textContent=t; e.style.display=t?"":"none"; } }
+function camStart(){
+  CAM.recent={}; CAM.lock={};
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    camMsg("Camera isn’t available here. Use a Bluetooth scanner, type the ISBN, or add books by hand."); return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:"environment"}, width:{ideal:1920}, height:{ideal:1080}}})
+  .then(function(st){
+    if(!$("scVid")){ st.getTracks().forEach(function(t){ t.stop(); }); return; }
+    CAM.stream=st;
+    var v=$("scVid"); v.srcObject=st;
+    var p=v.play(); if(p && p.catch) p.catch(function(){});
+    camMsg("Hold the barcode inside the box");
+    CAM.det=null;
+    if("BarcodeDetector" in window){
+      try{
+        BarcodeDetector.getSupportedFormats().then(function(f){
+          if(f.indexOf("ean_13")>=0) CAM.det=new BarcodeDetector({formats:["ean_13","upc_a"]});
+        }).catch(function(){});
+      }catch(e){}
+    }
+    camLoop();
+  }, function(err){
+    var n=err && err.name;
+    camMsg(n==="NotAllowedError" ? "Camera permission is off. Allow camera for this site in Settings → Safari → Camera, then reopen. You can still type ISBNs or use a Bluetooth scanner."
+                                 : "Couldn’t start the camera. You can still type ISBNs or use a Bluetooth scanner.");
+  });
+}
+function camStop(){
+  clearTimeout(CAM.timer); CAM.timer=null;
+  if(CAM.stream){ CAM.stream.getTracks().forEach(function(t){ t.stop(); }); CAM.stream=null; }
+}
+function camLoop(){
+  clearTimeout(CAM.timer);
+  if(!CAM.stream) return;
+  CAM.timer=setTimeout(function(){ camFrame().then(camLoop, camLoop); }, 70);
+}
+function camFrame(){
+  var v=$("scVid");
+  if(!v || !v.videoWidth || $("ovl").classList.contains("open")) return Promise.resolve();
+  if(CAM.det){
+    return CAM.det.detect(v).then(function(list){
+      var found={};
+      (list||[]).forEach(function(r){ var c=normCode(r.rawValue); if(c) found[c]=(found[c]||0)+1; });
+      camSeen(found);
+    });
+  }
+  var vw=v.videoWidth, vh=v.videoHeight;
+  var cw=Math.min(1280, vw), ch=Math.round(vh*cw/vw);
+  if(!CAM.canvas) CAM.canvas=document.createElement("canvas");
+  var cv=CAM.canvas; if(cv.width!==cw){ cv.width=cw; cv.height=ch; }
+  var cx=cv.getContext("2d", {willReadFrequently:true});
+  cx.drawImage(v, 0, 0, cw, ch);
+  camSeen(eanScanImage(cx.getImageData(0,0,cw,ch)));
+  return Promise.resolve();
+}
+/* count a code once when it shows up; count it again only after it has left the view */
+function camSeen(found){
+  var now=Date.now(), code;
+  for(code in found){
+    var r=CAM.recent[code]||{hits:[], last:0};
+    r.hits.push([now, found[code]]); r.last=now;
+    r.hits=r.hits.filter(function(h){ return now-h[0]<700; });
+    CAM.recent[code]=r;
+    var lines=r.hits.reduce(function(s,h){ return s+h[1]; },0);
+    if(lines>=2 && !CAM.lock[code]){
+      CAM.lock[code]=now;
+      scanCode(code);
+    }
+  }
+  for(code in CAM.lock){
+    var rc=CAM.recent[code];
+    if((!rc || now-rc.last>500) && now-CAM.lock[code]>800){ delete CAM.lock[code]; if(rc) rc.hits=[]; }
+  }
+}
+/* Bluetooth/USB scanners type the digits fast and press Enter */
+var KBUF={s:"", t:0};
+document.addEventListener("keydown", function(e){
+  if(!SC || !$("scanDoc").classList.contains("open")) return;
+  var a=document.activeElement;
+  if(a && (a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT")) return;
+  var now=Date.now();
+  if(now-KBUF.t>120) KBUF.s="";
+  KBUF.t=now;
+  if(e.key==="Enter"||e.key==="Tab"){
+    var c=normCode(KBUF.s); KBUF.s="";
+    if(c){ e.preventDefault(); scanCode(c); }
+    return;
+  }
+  if(e.key && e.key.length===1 && /[0-9Xx]/.test(e.key)) KBUF.s+=e.key;
+});
+
+/* ---------- finishing ---------- */
+function scanFinish(){
+  if(!scanTotal() && SC.mode!=="left" && SC.mode!=="count"){ alert("Nothing scanned yet."); return; }
+  camStop();
+  if(SC.mode==="count") countReview();
+  else if(SC.mode==="receive") receiveReview();
+  else if(SC.mode==="pack") packSave();
+  else leftReview();
+}
+function sheetResumeCam(){ dismissSheet(); if($("scanDoc").classList.contains("open")) camStart(); }
+
+function countReview(){
+  var rows="", unscanned="", changes=0;
+  S.books.slice().sort(function(a,b){ return (a.title+a.format).localeCompare(b.title+b.format); }).forEach(function(b){
+    var had=num(b.copies), got=SC.tally[b.id];
+    if(got===undefined){
+      if(had>0) unscanned+='<div class="saleline"><div class="grow">'+esc(b.title)+' <span class="tiny">'+esc(shortFmt(b.format))+'</span></div><span class="sub">'+had+' on record</span></div>';
+      return;
+    }
+    var d=got-had; if(d) changes++;
+    rows+='<tr><td>'+esc(b.title)+' <span class="tiny">'+esc(shortFmt(b.format))+'</span></td><td class="r">'+had+'</td><td class="r"><b>'+got+'</b></td>'
+      +'<td class="r" style="color:'+(d===0?'var(--dim)':d>0?'var(--green)':'var(--red)')+'">'+(d>0?'+':'')+d+'</td></tr>';
+  });
+  var h='<h2>Your count</h2><div class="sub">Applying sets “on hand” to what you scanned. Shop copies and past sales don’t change.</div>';
+  if(rows) h+='<table style="margin-top:10px;"><tr><th>Book</th><th class="r">Was</th><th class="r">Scanned</th><th class="r">Change</th></tr>'+rows+'</table>';
+  if(unscanned){
+    h+='<div class="secthead serif">Not scanned</div>'+unscanned
+      +'<div class="saleline"><input type="checkbox" id="cr-zero" style="width:24px;height:24px;padding:0;flex:none;">'
+      +'<div class="grow sub">Set these to 0. I counted everything and have none of them<div class="tiny">Leave unticked to keep their old numbers.</div></div></div>';
+  }
+  h+='<div class="row" style="margin-top:16px;"><button class="mini grow" onclick="sheetResumeCam()">Keep scanning</button>'
+    +'<button class="bigbtn grow" style="margin:0;" onclick="countApply()">Apply count</button></div>';
+  openSheet(h);
+}
+function countApply(){
+  var zero=$("cr-zero") && $("cr-zero").checked, before=[];
+  S.books.forEach(function(b){
+    var got=SC.tally[b.id];
+    if(got===undefined && !(zero && num(b.copies)>0)) return;
+    var nv = got===undefined ? 0 : got;
+    before.push([b.id, num(b.copies)]);
+    b.copies=nv; b.up=Date.now();
+  });
+  SC=null; scanSave(); save(); dismissSheet(); scanHide(); go("books");
+  toast("Stock updated for "+before.length+" book entr"+(before.length===1?"y":"ies")+".", function(){
+    before.forEach(function(x){ var b=bookById(x[0]); if(b){ b.copies=x[1]; b.up=Date.now(); } }); save(); render();
+  });
+}
+function receiveReview(){
+  var rows="";
+  Object.keys(SC.tally).forEach(function(id){
+    var b=bookById(id); if(!b) return;
+    rows+='<tr><td>'+esc(b.title)+' <span class="tiny">'+esc(shortFmt(b.format))+'</span></td><td class="r">'+num(b.copies)+'</td>'
+      +'<td class="r" style="color:var(--green)">+'+SC.tally[id]+'</td><td class="r"><b>'+(num(b.copies)+SC.tally[id])+'</b></td></tr>';
+  });
+  openSheet('<h2>Add to stock</h2><div class="sub">'+scanTotal()+' new copies.</div>'
+    +'<table style="margin-top:10px;"><tr><th>Book</th><th class="r">Now</th><th class="r">New</th><th class="r">Total</th></tr>'+rows+'</table>'
+    +'<div class="tiny" style="margin-top:8px;">If this batch cost a different amount per book, update it afterward under Books → Edit.</div>'
+    +'<div class="row" style="margin-top:16px;"><button class="mini grow" onclick="sheetResumeCam()">Keep scanning</button>'
+    +'<button class="bigbtn grow" style="margin:0;" onclick="receiveApply()">Add to stock</button></div>');
+}
+function receiveApply(){
+  var added=[];
+  Object.keys(SC.tally).forEach(function(id){
+    var b=bookById(id); if(!b) return;
+    b.copies=num(b.copies)+SC.tally[id]; b.up=Date.now(); added.push([id,SC.tally[id]]);
+  });
+  var n=scanTotal();
+  SC=null; scanSave(); save(); dismissSheet(); scanHide(); go("books");
+  toast("Added "+n+" copies to stock.", function(){
+    added.forEach(function(x){ var b=bookById(x[0]); if(b){ b.copies=num(b.copies)-x[1]; b.up=Date.now(); } }); save(); render();
+  });
+}
+function packSave(){
+  var ev=evById(SC.eventId);
+  if(!ev){ alert("That event was deleted."); SC=null; scanSave(); scanHide(); render(); return; }
+  var over=[];
+  Object.keys(SC.tally).forEach(function(id){ var b=bookById(id); if(b && SC.tally[id]>num(b.copies)) over.push(b.title+" ("+shortFmt(b.format)+"): packing "+SC.tally[id]+", Book Box shows "+num(b.copies)); });
+  if(over.length && !confirm("You’re bringing more than Book Box thinks you have:\n\n"+over.join("\n")+"\n\nSave anyway? (Run “Count my stock” after the event to fix the numbers.)")){ camStart(); return; }
+  ev.pack={tally:SC.tally, ts:Date.now(), saleIds:S.sales.filter(function(s){ return s.eventId===ev.id; }).map(function(s){ return s.id; }),
+           giveIds:S.giveaways.filter(function(g){ return g.eventId===ev.id; }).map(function(g){ return g.id; })};
+  ev.left=null; ev.up=Date.now();
+  var n=scanTotal();
+  SC=null; scanSave(); save(); scanHide(); curEvent=ev.id; VIEW="events"; render();
+  toast("Saved: bringing "+n+" books. At the end, tap “Scan what’s left”.");
+}
+/* what sold = brought − left − already logged at this event (tile taps, giveaways) since packing */
+function leftCalc(ev, tally){
+  var p=ev.pack, out=[];
+  var oldS={}; (p.saleIds||[]).forEach(function(id){ oldS[id]=1; });
+  var oldG={}; (p.giveIds||[]).forEach(function(id){ oldG[id]=1; });
+  var ids={}; Object.keys(p.tally).forEach(function(id){ ids[id]=1; }); Object.keys(tally).forEach(function(id){ ids[id]=1; });
+  Object.keys(ids).forEach(function(id){
+    var b=bookById(id); if(!b) return;
+    var brought=p.tally[id]||0, left=tally[id]||0;
+    var logged=S.sales.filter(function(s){ return s.eventId===ev.id && s.bookId===id && !oldS[s.id]; }).reduce(function(t,s){ return t+s.qty; },0);
+    var given=S.giveaways.filter(function(g){ return g.eventId===ev.id && g.bookId===id && !oldG[g.id]; }).reduce(function(t,g){ return t+g.qty; },0);
+    out.push({b:b, brought:brought, left:left, logged:logged, given:given, unlogged:brought-left-logged-given});
+  });
+  out.sort(function(x,y){ return (x.b.title+x.b.format).localeCompare(y.b.title+y.b.format); });
+  return out;
+}
+function leftReview(){
+  var ev=evById(SC.eventId);
+  if(!ev || !ev.pack){ alert("This event has no starting scan."); sheetResumeCam(); return; }
+  var L=leftCalc(ev, SC.tally), rows="", toLog=0, odd=[];
+  L.forEach(function(r, i){
+    var u=Math.max(0,r.unlogged); toLog+=u;
+    if(r.unlogged<0) odd.push(r);
+    rows+='<div class="card" style="margin:8px 0;padding:10px;">'
+      +'<div><b>'+esc(r.b.title)+'</b> <span class="tiny">'+esc(shortFmt(r.b.format))+'</span></div>'
+      +'<div class="tiny">brought '+r.brought+' · coming home '+r.left+(r.logged?' · already logged sold '+r.logged:'')+(r.given?' · given away '+r.given:'')+'</div>'
+      +(u>0 ? '<div class="row" style="margin-top:6px;"><span class="sub grow">Sold, not logged: <b style="color:var(--gold);">'+u+'</b> at</span>'
+             +'<input id="lr-p-'+i+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+num(r.b.retail).toFixed(2)+'" style="width:110px;flex:none;"></div>'
+           : (r.unlogged<0 ? '<div class="tiny" style="color:var(--red);margin-top:4px;">'+(-r.unlogged)+' more logged than missing. Check for a mis-tap, or a copy that went home in another bag.</div>'
+                           : '<div class="tiny" style="color:var(--green);margin-top:4px;">All accounted for</div>'))
+      +'</div>';
+  });
+  var h='<h2>What sold</h2><div class="sub">'+esc(ev.name)+'. Brought '+sumT(ev.pack.tally)+', coming home '+scanTotal()+'.</div>'+rows;
+  if(toLog) h+='<div class="calc">Log <b>'+toLog+'</b> sale'+(toLog===1?'':'s')+' you didn’t tap during the event. Edit prices above if you discounted.</div>';
+  else h+='<div class="calc">Nothing extra to log. Your tile taps match the count.</div>';
+  h+='<div class="row" style="margin-top:16px;"><button class="mini grow" onclick="sheetResumeCam()">Keep scanning</button>'
+    +'<button class="bigbtn grow" style="margin:0;" onclick="leftApply()">'+(toLog?'Log sales':'Finish')+'</button></div>';
+  openSheet(h);
+}
+function sumT(t){ var n=0; for(var k in t) n+=t[k]; return n; }
+function leftApply(){
+  var ev=evById(SC.eventId); if(!ev) return;
+  var L=leftCalc(ev, SC.tally), made=[];
+  L.forEach(function(r,i){
+    var u=Math.max(0,r.unlogged); if(!u) return;
+    var pe=$("lr-p-"+i), price=pe?Math.max(0,num(pe.value)):num(r.b.retail);
+    var s=makeSale(r.b.id, u, price, "event", ev.id, null);
+    if(s) made.push(s.id);
+  });
+  ev.left={tally:SC.tally, ts:Date.now(), saleIds:made}; ev.up=Date.now();
+  SC=null; scanSave(); save(); dismissSheet(); scanHide(); curEvent=ev.id; VIEW="events"; render();
+  toast(made.length ? "Logged the sales. Stock updated." : "Event count finished.");
+}
+function eventScanCard(ev){
+  var h='<div class="card" style="margin:0 0 12px;"><b>📷 Scan count</b>';
+  if(!ev.pack){
+    h+='<div class="tiny" style="margin:4px 0 8px;">Scan the books you pack. At the end, scan what’s left and Book Box logs anything you didn’t tap.</div>'
+      +'<button class="mini" style="width:100%;" onclick="startScan(\'pack\',\''+ev.id+'\')">Scan what I’m bringing</button>';
+  } else if(!ev.left){
+    h+='<div class="tiny" style="margin:4px 0 8px;">Bringing '+sumT(ev.pack.tally)+' books (scanned '+new Date(ev.pack.ts).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+').</div>'
+      +'<div class="row"><button class="mini grow" onclick="startScan(\'left\',\''+ev.id+'\')">Scan what’s left</button>'
+      +'<button class="mini" onclick="repack(\''+ev.id+'\')">Redo start</button></div>';
+  } else {
+    h+='<div class="tiny" style="margin:4px 0 0;">Brought '+sumT(ev.pack.tally)+', came home with '+sumT(ev.left.tally)+'. '+((ev.left.saleIds||[]).length?(ev.left.saleIds.length+' sale line'+(ev.left.saleIds.length===1?'':'s')+' logged from the count.'):'')+'</div>';
+  }
+  return h+'</div>';
+}
+function repack(id){
+  if(!confirm("Scan your starting books again? This replaces the starting count.")) return;
+  startScan('pack', id);
 }
 
 /* ================= boot ================= */
