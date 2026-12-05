@@ -151,6 +151,45 @@
   td.r,th.r{text-align:right;}
   .secthead{margin:22px 0 8px;font-size:17px;color:var(--gold);}
   .back{background:none;border:none;color:var(--gold);font-size:16px;padding:6px 0 12px;font-weight:700;}
+
+  /* ---- invoices ---- */
+  #invDoc{display:none;position:fixed;inset:0;z-index:450;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 12px calc(40px + env(safe-area-inset-bottom));}
+  #invDoc.open{display:block;}
+  body.invopen{overflow:hidden;}
+  .invwrap{max-width:720px;margin:0 auto;}
+  .invbar{display:flex;gap:8px;align-items:center;margin:4px 0 12px;}
+  .invbar .back{padding:6px 0;}
+  .paper{background:#fff;color:#1c1c1c;border-radius:6px;padding:28px 24px;position:relative;
+    font-size:15px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.45);}
+  .paper .ptop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;}
+  .paper .pname{font-weight:800;font-size:19px;}
+  .paper .ptitle{font-size:28px;font-weight:800;letter-spacing:.14em;color:#863955;text-align:right;}
+  .paper .pmeta{display:flex;justify-content:space-between;gap:18px;margin-top:26px;flex-wrap:wrap;}
+  .paper .pright{text-align:right;}
+  .paper .plabel{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#777;font-weight:700;margin-right:6px;}
+  .paper .pmeta > div:first-child .plabel{display:block;margin-bottom:3px;}
+  .paper .pmemo{margin-top:18px;font-style:italic;color:#444;}
+  .paper table{margin-top:20px;font-size:14.5px;}
+  .paper th{color:#777;border-bottom:2px solid #1c1c1c;padding:6px 4px;}
+  .paper td{color:#1c1c1c;border-bottom:1px solid #e3e3e3;padding:9px 4px;vertical-align:top;}
+  .paper .psub{color:#777;font-size:12.5px;margin-top:1px;}
+  .paper .ptot{margin:14px 0 0 auto;width:min(290px,100%);}
+  .paper .ptot .tr{display:flex;justify-content:space-between;padding:3px 0;}
+  .paper .ptot .grand{border-top:2px solid #1c1c1c;margin-top:6px;padding-top:8px;font-size:19px;font-weight:800;}
+  .paper .pnote{margin-top:24px;padding-top:12px;border-top:1px solid #e3e3e3;}
+  .paper .pnote .plabel{display:block;margin-bottom:3px;}
+  .paper .stamp{position:absolute;top:88px;right:26px;transform:rotate(-8deg);border:3px solid #2f8f46;color:#2f8f46;
+    font-weight:800;font-size:26px;letter-spacing:.12em;padding:2px 14px;border-radius:6px;opacity:.85;text-align:center;line-height:1.1;}
+  .paper .stamp small{display:block;font-size:11px;letter-spacing:.06em;font-weight:700;}
+  @media print{
+    @page{margin:16mm;}
+    html,body{background:#fff !important;color:#000 !important;height:auto !important;overflow:visible !important;}
+    body > *:not(#invDoc){display:none !important;}
+    #invDoc.open{display:block !important;position:static !important;overflow:visible !important;background:#fff !important;padding:0 !important;}
+    .invbar,.invactions,.invtip{display:none !important;}
+    .paper{box-shadow:none !important;border-radius:0 !important;padding:0 !important;}
+  }
 </style>
 </head>
 <body>
@@ -186,6 +225,7 @@
 
 <div id="ovl" onclick="closeSheet(event)"><div id="sheet" onclick="event.stopPropagation()"></div></div>
 <div id="toast"><span id="toastMsg" class="grow"></span><button id="toastBtn">UNDO</button></div>
+<div id="invDoc"></div>
 <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -234,8 +274,10 @@ function load(){
 function ensure(s){
   s.books=s.books||[]; s.events=s.events||[]; s.shops=s.shops||[];
   s.placements=s.placements||[]; s.sales=s.sales||[]; s.giveaways=s.giveaways||[];
+  s.invoices=s.invoices||[];
+  s.profile=s.profile||{name:"L.L. Kirchner",addr:"",email:"",pay:"",up:0};
   s.tomb=s.tomb||{};
-  ["sales","giveaways","books","events","shops"].forEach(function(k){ s.tomb[k]=s.tomb[k]||[]; });
+  ["sales","giveaways","books","events","shops","invoices"].forEach(function(k){ s.tomb[k]=s.tomb[k]||[]; });
   return s;
 }
 function tombPush(k,id){ if(S.tomb && S.tomb[k] && S.tomb[k].indexOf(id)<0) S.tomb[k].push(id); }
@@ -677,11 +719,14 @@ function rConsign(){
       +'<button class="mini grow" onclick="placeForm(\''+sh.id+'\')">Place copies</button>'
       +'<button class="mini grow" onclick="consignSaleForm(\''+sh.id+'\')">Record sold</button>'
       +'<button class="mini grow" onclick="returnForm(\''+sh.id+'\')">Return</button>'
-      +'</div></div>';
+      +'</div>'
+      +'<button class="ghost" style="margin-top:8px;" onclick="settleForm(\''+sh.id+'\')">\ud83e\uddfe Invoice this shop'+invDueNote(sh.id)+'</button></div>';
   });
   $("v-consign").innerHTML=h;
 }
 function removeShopSale(id){
+  var bm=billedSales();
+  if(bm[id]){ alert("This sale is on invoice #"+bm[id]+". Delete that invoice first, then you can remove the sale."); return; }
   if(!confirm("Remove this sale? The copies go back onto the shop\u2019s count (so you can return them or re-log the sale elsewhere).")) return;
   removeSale(id,true);
 }
@@ -813,6 +858,8 @@ function rLedger(){
     +stat(atShops,"at consignment shops")+stat(given+' / '+fmt(promo),"given away / promo cost")
     +'</div>';
 
+  h+=invSection();
+
   /* by book */
   var byBook={}, bOrder=[];
   S.sales.forEach(function(s){
@@ -902,7 +949,8 @@ function exportCSV(){
     var where="";
     if(s.eventId) S.events.forEach(function(e){ if(e.id===s.eventId) where=e.name+" ("+e.date+")"; });
     if(s.shopId) S.shops.forEach(function(sh){ if(sh.id===s.shopId) where=sh.name; });
-    rows.push([new Date(s.ts).toISOString().slice(0,10), s.channel==="consign"?"consignment":"event", where,
+    if(s.channel==="invoice"){ S.invoices.forEach(function(i){ if((i.saleIds||[]).indexOf(s.id)>=0) where="Invoice #"+i.num+" — "+i.name; }); }
+    rows.push([new Date(s.ts).toISOString().slice(0,10), s.channel==="consign"?"consignment":(s.channel==="invoice"?"invoice":"event"), where,
       s.title, s.format, s.qty, s.price.toFixed(2), s.take.toFixed(2), s.cost.toFixed(2),
       (s.qty*s.take).toFixed(2), (s.qty*(s.take-s.cost)).toFixed(2)]);
   });
@@ -912,8 +960,8 @@ function exportCSV(){
 function eraseAll(){
   if(!confirm("Erase EVERYTHING — books, sales, events, shops? This clears every synced device. Export a backup first!")) return;
   if(!confirm("Last chance. Really erase all data?")) return;
-  var tomb={sales:[],giveaways:[],books:[],events:[],shops:[]};
-  ["sales","giveaways","books","events","shops"].forEach(function(k){
+  var tomb={sales:[],giveaways:[],books:[],events:[],shops:[],invoices:[]};
+  ["sales","giveaways","books","events","shops","invoices"].forEach(function(k){
     (S[k]||[]).forEach(function(x){ tomb[k].push(x.id); });
     ((S.tomb&&S.tomb[k])||[]).forEach(function(id){ if(tomb[k].indexOf(id)<0) tomb[k].push(id); });
   });
@@ -1005,7 +1053,7 @@ function pushNow(){
 function mergeStates(a,b){
   var out={};
   var tomb={};
-  ["sales","giveaways","books","events","shops"].forEach(function(k){
+  ["sales","giveaways","books","events","shops","invoices"].forEach(function(k){
     var seen={};
     (a.tomb[k]||[]).concat(b.tomb[k]||[]).forEach(function(id){ seen[id]=1; });
     tomb[k]=Object.keys(seen);
@@ -1031,6 +1079,8 @@ function mergeStates(a,b){
     return order.map(function(id){ return m[id]; });
   }
   out.books=lwwById("books"); out.events=lwwById("events"); out.shops=lwwById("shops");
+  out.invoices=lwwById("invoices");
+  var pa=a.profile||{}, pb=b.profile||{}; out.profile=((pb.up||0)>(pa.up||0))?pb:pa;
   var pm={}, po=[];
   (a.placements||[]).concat(b.placements||[]).forEach(function(p){
     if(!p) return;
@@ -1087,6 +1137,408 @@ function resetPass(){
     function(err){ alert(err && err.message ? err.message : "Couldn’t send reset email."); });
 }
 function signOutNow(){ firebase.auth().signOut(); dismissSheet(); toast("Signed out. Data stays on this device."); }
+
+/* ================= INVOICES ================= */
+var D=null;          // invoice being drafted
+var curInv=null;     // invoice open in the viewer
+
+function round2(n){ return Math.round((num(n)+1e-9)*100)/100; }
+function isoLocal(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function ltoday(){ return isoLocal(new Date()); }
+function addDays(iso,n){ var p=iso.split("-"); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)).toISOString().slice(0,10); }
+function termsLabel(n){ return n>0 ? "Net "+n+" days" : "Due on receipt"; }
+function nl(s){ return esc(s).replace(/\n/g,"<br>"); }
+function rv(id){ var e=$(id); return e ? e.value : ""; }
+function invById(id){ for(var i=0;i<S.invoices.length;i++) if(S.invoices[i].id===id) return S.invoices[i]; return null; }
+function nextInvNum(){
+  var mx=1000;
+  S.invoices.forEach(function(i){ var m=String(i.num||"").match(/(\d+)\s*$/); if(m && +m[1]>mx) mx=+m[1]; });
+  return String(mx+1);
+}
+function invTotals(inv){
+  var sub=0;
+  (inv.items||[]).forEach(function(it){ sub+=round2(num(it.qty)*num(it.unit)); });
+  sub=round2(sub);
+  var disc=round2(sub*num(inv.discPct)/100), ship=round2(inv.ship);
+  return {sub:sub, disc:disc, ship:ship, total:round2(sub-disc+ship)};
+}
+function invState(inv){
+  if(inv.status==="paid") return "paid";
+  return (inv.due && inv.due<ltoday()) ? "overdue" : "unpaid";
+}
+/* consignment sales already on a statement -> invoice number */
+function billedSales(){
+  var m={};
+  S.invoices.forEach(function(i){ if(i.type==="settle") (i.saleIds||[]).forEach(function(id){ m[id]=i.num; }); });
+  return m;
+}
+function unbilledCount(shopId){
+  var billed=billedSales();
+  return S.sales.filter(function(s){ return s.channel==="consign" && s.shopId===shopId && !billed[s.id]; }).length;
+}
+function invDueNote(shopId){ var n=unbilledCount(shopId); return n>0 ? " ("+n+" unbilled)" : ""; }
+function lastInvFor(name){
+  var n=(name||"").trim().toLowerCase(), best=null;
+  if(!n) return null;
+  S.invoices.forEach(function(i){
+    if((i.name||"").trim().toLowerCase()===n && (!best || (i.date||"")>=(best.date||""))) best=i;
+  });
+  return best;
+}
+function custNameList(){
+  var seen={}, h="";
+  function add(n){ n=(n||"").trim(); if(n && !seen[n.toLowerCase()]){ seen[n.toLowerCase()]=1; h+='<option value="'+esc(n)+'">'; } }
+  S.shops.forEach(function(s){ add(s.name); });
+  S.invoices.forEach(function(i){ add(i.name); });
+  return h;
+}
+
+/* ---------- ledger section ---------- */
+function invSection(){
+  var un=0, unN=0, paid=0;
+  S.invoices.forEach(function(i){
+    var t=invTotals(i).total;
+    if(i.status==="paid") paid+=t; else { un+=t; unN++; }
+  });
+  var h='<div class="secthead serif">Invoices</div>'
+    +'<div class="statline">Unpaid <b style="color:var(--gold)">'+fmt(un)+'</b> ('+unN+') · Paid '+fmt(paid)+'</div>'
+    +'<button class="bigbtn" onclick="invForm()">＋ New invoice</button>';
+  var list=S.invoices.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||"") || (b.ts||0)-(a.ts||0); });
+  list.forEach(function(i){
+    var st=invState(i), t=invTotals(i).total;
+    h+='<div class="saleline" style="cursor:pointer;" onclick="openInvoice(\''+i.id+'\')">'
+      +'<div class="grow"><b>#'+esc(i.num)+'</b> · '+esc(i.name)
+      +'<div class="tiny">'+fmtDate(i.date)+(st!=="paid" && i.due ? ' · due '+fmtDate(i.due) : '')+'</div></div>'
+      +'<b>'+fmt(t)+'</b>'
+      +'<span class="badge '+(st==="paid"?'b-ok':st==="overdue"?'b-out':'b-low')+'" style="font-size:13px;padding:4px 9px;">'
+      +(st==="paid"?'Paid':st==="overdue"?'Overdue':'Unpaid')+'</span></div>';
+  });
+  if(!list.length) h+='<div class="sub">Bill a bookstore for a bulk order, or send a consignment shop a statement of what sold (tap Consign, then “Invoice this shop”).</div>';
+  h+='<button class="ghost" style="margin:12px 0 8px;" onclick="profileForm()">Invoice settings — your name, address, how to pay</button>';
+  if(list.length) h+='<button class="ghost" style="margin-bottom:8px;" onclick="exportInvoicesCSV()">Export invoices as CSV</button>';
+  return h;
+}
+
+/* ---------- settings (the “From” block) ---------- */
+function profileForm(){
+  var p=S.profile||{};
+  openSheet('<h2>Invoice settings</h2><div class="sub">This is the “From” block printed on every invoice.</div>'
+    +'<label>Your name or business</label><input id="pf-name" value="'+esc(p.name)+'">'
+    +'<label>Address</label><textarea id="pf-addr" rows="3">'+esc(p.addr)+'</textarea>'
+    +'<label>Email / phone</label><input id="pf-email" value="'+esc(p.email)+'">'
+    +'<label>How to pay you</label><textarea id="pf-pay" rows="3" placeholder="e.g. Check payable to … / Zelle … / Venmo …">'+esc(p.pay)+'</textarea>'
+    +'<div class="row" style="margin-top:16px;"><button class="mini grow" onclick="dismissSheet()">Cancel</button>'
+    +'<button class="bigbtn grow" style="margin:0;" onclick="saveProfile()">Save</button></div>');
+}
+function saveProfile(){
+  S.profile={name:rv("pf-name").trim(), addr:rv("pf-addr"), email:rv("pf-email").trim(), pay:rv("pf-pay"), up:Date.now()};
+  save(); dismissSheet(); render();
+  if(curInv) openInvoice(curInv);
+  toast("Invoice settings saved.");
+}
+
+/* ---------- drafting ---------- */
+function invForm(){
+  D={type:"direct", num:nextInvNum(), date:ltoday(), terms:30, name:"", addr:"", email:"",
+     items:[{bookId:"", desc:"", qty:1, unit:0}], discPct:0, ship:0, notes:"", deduct:true, memo:""};
+  invSheet();
+}
+function settleForm(shopId){
+  var sh=null; S.shops.forEach(function(s){ if(s.id===shopId) sh=s; });
+  if(!sh) return;
+  var billed=billedSales();
+  var sales=S.sales.filter(function(s){ return s.channel==="consign" && s.shopId===shopId && !billed[s.id]; });
+  if(!sales.length){ alert("Nothing to bill: "+sh.name+" has no sales logged yet, or every sale is already on an invoice."); return; }
+  sales.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+  var last=lastInvFor(sh.name);
+  D={type:"settle", shopId:shopId, num:nextInvNum(), date:ltoday(), terms:30, name:sh.name,
+     addr:last?last.addr:"", email:last?last.email:"", notes:"", sales:sales, sel:{},
+     memo:"Consignment sales statement for "+sh.name};
+  sales.forEach(function(s){ D.sel[s.id]=true; });
+  invSheet();
+}
+function bookSelect(cur){
+  var h='<option value="">— choose a book —</option>';
+  S.books.slice().reverse().forEach(function(b){
+    h+='<option value="'+b.id+'"'+(cur===b.id?' selected':'')+'>'+esc(b.title)+' — '+esc(b.format)+' ('+num(b.copies)+' in stock)</option>';
+  });
+  h+='<option value="__c"'+(cur==="__c"?' selected':'')+'>Something else (custom line)…</option>';
+  return h;
+}
+function invSheet(){
+  var d=D, st=$("sheet").scrollTop;
+  var h='<h2>'+(d.type==="settle"?'Invoice a shop':'New invoice')+'</h2>';
+  if(d.type==="direct") h+='<div class="sub">Bill a bookstore, event, or buyer for copies from your stock.</div>';
+  else h+='<div class="sub">What the shop owes you for books that sold — your take after their cut.</div>';
+  h+='<div class="row"><div class="grow"><label>Invoice #</label><input id="i-num" value="'+esc(d.num)+'"></div>'
+    +'<div class="grow"><label>Date</label><input id="i-date" type="date" value="'+esc(d.date)+'"></div></div>'
+    +'<label>Bill to</label><input id="i-name" list="i-names" value="'+esc(d.name)+'" placeholder="Shop or person" onchange="invFill()">'
+    +'<datalist id="i-names">'+custNameList()+'</datalist>'
+    +'<label>Address (optional)</label><textarea id="i-addr" rows="3">'+esc(d.addr)+'</textarea>'
+    +'<label>Email (optional)</label><input id="i-email" type="email" autocapitalize="off" value="'+esc(d.email)+'">'
+    +'<label>Terms</label><select id="i-terms">'
+    +[[0,"Due on receipt"],[15,"Net 15"],[30,"Net 30"],[60,"Net 60"]].map(function(t){ return '<option value="'+t[0]+'"'+(d.terms===t[0]?' selected':'')+'>'+t[1]+'</option>'; }).join("")
+    +'</select>';
+  if(d.type==="direct"){
+    h+='<div class="secthead serif" style="margin-top:20px;">Items</div>';
+    d.items.forEach(function(it,i){
+      var custom=it.bookId==="__c";
+      h+='<div class="card" style="margin:8px 0;padding:10px;">'
+        +'<select id="it-b-'+i+'" onchange="invPick('+i+')">'+bookSelect(it.bookId)+'</select>'
+        +(custom?'<input id="it-d-'+i+'" placeholder="Description" value="'+esc(it.desc)+'" style="margin-top:8px;" oninput="invCalc()">':'')
+        +'<div class="row" style="margin-top:8px;">'
+        +'<input id="it-q-'+i+'" type="number" inputmode="numeric" min="1" step="1" value="'+it.qty+'" oninput="invCalc()" style="width:78px;flex:none;" aria-label="Quantity">'
+        +'<span class="sub">×</span>'
+        +'<input id="it-p-'+i+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+num(it.unit).toFixed(2)+'" oninput="invCalc()" aria-label="Price each">'
+        +'<b id="it-t-'+i+'" style="min-width:74px;text-align:right;"></b>'
+        +(d.items.length>1?'<button class="x" onclick="invDel('+i+')">✕</button>':'')
+        +'</div></div>';
+    });
+    h+='<button class="ghost" onclick="invAdd()">＋ Add another line</button>'
+      +'<div class="row"><div class="grow"><label>Trade discount %</label><input id="i-disc" type="number" inputmode="decimal" min="0" max="100" step="1" value="'+num(d.discPct)+'" oninput="invCalc()"></div>'
+      +'<div class="grow"><label>Shipping $</label><input id="i-ship" type="number" inputmode="decimal" min="0" step="0.01" value="'+num(d.ship).toFixed(2)+'" oninput="invCalc()"></div></div>';
+  } else {
+    h+='<div class="secthead serif" style="margin-top:20px;">Sales to include</div>';
+    d.sales.forEach(function(s){
+      h+='<div class="saleline"><input type="checkbox" id="st-'+s.id+'"'+(d.sel[s.id]?' checked':'')+' onchange="invCalc()" style="width:24px;height:24px;padding:0;flex:none;">'
+        +'<div class="grow">'+esc(s.title)+' <span class="tiny">'+esc(shortFmt(s.format))+'</span>'
+        +'<div class="tiny">'+s.qty+' × '+fmt(s.price)+' · sold '+fmtDate(isoLocal(new Date(s.ts)))+'</div></div>'
+        +'<b>'+fmt(s.qty*s.take)+'</b></div>';
+    });
+  }
+  h+='<label>Note on the invoice (optional)</label><textarea id="i-notes" rows="2">'+esc(d.notes)+'</textarea>';
+  if(d.type==="direct"){
+    h+='<div class="saleline" style="margin-top:12px;"><input type="checkbox" id="i-deduct"'+(d.deduct?' checked':'')+' style="width:24px;height:24px;padding:0;flex:none;">'
+      +'<div class="grow sub">Take these copies out of stock and log them in the Ledger as sales<div class="tiny">Untick if you already logged this sale elsewhere.</div></div></div>';
+  }
+  h+='<div class="calc" id="i-tot"></div>'
+    +'<div class="row" style="margin-top:16px;"><button class="mini grow" onclick="dismissSheet()">Cancel</button>'
+    +'<button class="bigbtn grow" style="margin:0;" onclick="saveInvoice()">Create invoice</button></div>';
+  openSheet(h); $("sheet").scrollTop=st;
+  invCalc();
+}
+function readDraft(){
+  D.num=rv("i-num").trim(); D.date=rv("i-date")||ltoday(); D.name=rv("i-name").trim();
+  D.addr=rv("i-addr"); D.email=rv("i-email").trim(); D.terms=parseInt(rv("i-terms"),10)||0; D.notes=rv("i-notes");
+  if(D.type==="direct"){
+    D.discPct=Math.min(100,Math.max(0,num(rv("i-disc")))); D.ship=Math.max(0,num(rv("i-ship")));
+    var c=$("i-deduct"); if(c) D.deduct=c.checked;
+    D.items.forEach(function(it,i){
+      if($("it-b-"+i)) it.bookId=rv("it-b-"+i);
+      if($("it-d-"+i)) it.desc=rv("it-d-"+i);
+      it.qty=Math.max(0,Math.round(num(rv("it-q-"+i)))); it.unit=Math.max(0,num(rv("it-p-"+i)));
+    });
+  } else {
+    D.sales.forEach(function(s){ var c=$("st-"+s.id); if(c) D.sel[s.id]=c.checked; });
+  }
+}
+function draftLines(){
+  var out=[];
+  if(D.type==="direct"){
+    D.items.forEach(function(it){
+      var b=(it.bookId && it.bookId!=="__c") ? bookById(it.bookId) : null;
+      var desc=b ? b.title+" ("+b.format+")" : (it.desc||"").trim();
+      if(!desc || it.qty<=0) return;
+      out.push({bookId:b?b.id:null, desc:desc, qty:it.qty, unit:round2(it.unit), note:""});
+    });
+  } else {
+    D.sales.forEach(function(s){
+      if(!D.sel[s.id]) return;
+      var cut=s.price>0 ? Math.round((1-s.take/s.price)*100) : 0;
+      out.push({bookId:null, desc:s.title+" ("+shortFmt(s.format)+")", qty:s.qty, unit:round2(s.take),
+                note:"Retail "+fmt(s.price)+" · store keeps "+cut+"% · sold "+fmtDate(isoLocal(new Date(s.ts)))});
+    });
+  }
+  return out;
+}
+function invCalc(){
+  readDraft();
+  if(D.type==="direct") D.items.forEach(function(it,i){ var e=$("it-t-"+i); if(e) e.textContent=fmt(round2(it.qty*it.unit)); });
+  var t=invTotals({items:draftLines(), discPct:D.type==="direct"?D.discPct:0, ship:D.type==="direct"?D.ship:0});
+  var h='';
+  if(t.disc>0 || t.ship>0) h+='Subtotal '+fmt(t.sub)+(t.disc>0?' · Discount −'+fmt(t.disc):'')+(t.ship>0?' · Shipping '+fmt(t.ship):'')+'<br>';
+  $("i-tot").innerHTML=h+'Invoice total: <b style="font-size:20px;">'+fmt(t.total)+'</b>';
+}
+function invFill(){
+  var l=lastInvFor(rv("i-name")); if(!l) return;
+  if(!rv("i-addr").trim()) $("i-addr").value=l.addr||"";
+  if(!rv("i-email").trim()) $("i-email").value=l.email||"";
+}
+function invPick(i){
+  readDraft();
+  var it=D.items[i];
+  if(it.bookId && it.bookId!=="__c"){ var b=bookById(it.bookId); if(b){ it.unit=num(b.retail); it.desc=""; } }
+  else if(it.bookId==="__c"){ it.desc=""; it.unit=0; }
+  invSheet();
+}
+function invAdd(){ readDraft(); D.items.push({bookId:"", desc:"", qty:1, unit:0}); invSheet(); }
+function invDel(i){ readDraft(); D.items.splice(i,1); invSheet(); }
+
+function saveInvoice(){
+  readDraft();
+  if(!D.name){ alert("Who is this invoice for?"); return; }
+  if(!D.num){ alert("Give the invoice a number."); return; }
+  var lines=draftLines();
+  if(!lines.length){ alert(D.type==="settle" ? "Tick at least one sale." : "Add at least one line (pick a book and a quantity)."); return; }
+  var dup=S.invoices.some(function(i){ return String(i.num)===String(D.num); });
+  if(dup && !confirm("Invoice #"+D.num+" already exists. Use that number again?")) return;
+  var direct=D.type==="direct";
+  var inv={id:uid(), ts:Date.now(), up:Date.now(), type:D.type, num:D.num, date:D.date, terms:D.terms,
+           due:addDays(D.date,D.terms), name:D.name, addr:D.addr, email:D.email, notes:D.notes, memo:D.memo||"",
+           shopId:D.shopId||null, items:lines, discPct:direct?D.discPct:0, ship:direct?D.ship:0,
+           status:"unpaid", paidDate:"", saleIds:[]};
+  if(!direct){
+    D.sales.forEach(function(s){ if(D.sel[s.id]) inv.saleIds.push(s.id); });
+  } else if(D.deduct){
+    var need={};
+    lines.forEach(function(l){ if(l.bookId) need[l.bookId]=(need[l.bookId]||0)+l.qty; });
+    for(var bid in need){
+      var b=bookById(bid);
+      if(b && num(b.copies)<need[bid]){ alert("You only have "+num(b.copies)+" of “"+b.title+"” ("+b.format+") in stock."); return; }
+    }
+    var f=1-D.discPct/100;
+    lines.forEach(function(l){
+      if(!l.bookId) return;
+      var s=makeSale(l.bookId, l.qty, l.unit*f, "invoice", null, null);
+      if(s) inv.saleIds.push(s.id);
+    });
+  }
+  S.invoices.push(inv); save();
+  dismissSheet(); render(); openInvoice(inv.id);
+}
+
+/* ---------- viewer / printable invoice ---------- */
+function openInvoice(id){
+  var inv=invById(id); if(!inv) return;
+  curInv=id;
+  var t=invTotals(inv), p=S.profile||{}, st=invState(inv);
+  var h='<div class="invwrap"><div class="invbar">'
+    +'<button class="back" onclick="closeInvoice()">‹ Back</button><span class="grow"></span>'
+    +'<button class="mini" onclick="copyInvoice()">Copy text</button>'
+    +'<button class="mini" style="background:var(--reddeep);" onclick="window.print()">Print / Save PDF</button></div>'
+    +'<div class="paper">'
+    +(st==="paid"?'<div class="stamp">PAID'+(inv.paidDate?'<small>'+fmtDate(inv.paidDate)+'</small>':'')+'</div>':'')
+    +'<div class="ptop"><div>'+(p.name?'<div class="pname">'+esc(p.name)+'</div>':'')
+    +(p.addr?'<div>'+nl(p.addr)+'</div>':'')+(p.email?'<div>'+esc(p.email)+'</div>':'')+'</div>'
+    +'<div class="ptitle">INVOICE</div></div>'
+    +'<div class="pmeta"><div><div class="plabel">Bill to</div><b>'+esc(inv.name)+'</b>'
+    +(inv.addr?'<div>'+nl(inv.addr)+'</div>':'')+(inv.email?'<div>'+esc(inv.email)+'</div>':'')+'</div>'
+    +'<div class="pright"><div><span class="plabel">Invoice #</span> '+esc(inv.num)+'</div>'
+    +'<div><span class="plabel">Date</span> '+fmtDate(inv.date)+'</div>'
+    +'<div><span class="plabel">Due</span> '+(inv.terms>0?fmtDate(inv.due):'On receipt')+'</div>'
+    +'<div><span class="plabel">Terms</span> '+termsLabel(inv.terms)+'</div></div></div>'
+    +(inv.memo?'<div class="pmemo">'+esc(inv.memo)+'</div>':'')
+    +'<table><tr><th>Description</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr>';
+  inv.items.forEach(function(it){
+    h+='<tr><td>'+esc(it.desc)+(it.note?'<div class="psub">'+esc(it.note)+'</div>':'')+'</td><td class="r">'+it.qty+'</td>'
+      +'<td class="r">'+fmt(it.unit)+'</td><td class="r">'+fmt(round2(it.qty*it.unit))+'</td></tr>';
+  });
+  h+='</table><div class="ptot">';
+  if(t.disc>0 || t.ship>0){
+    h+='<div class="tr"><span>Subtotal</span><span>'+fmt(t.sub)+'</span></div>';
+    if(t.disc>0) h+='<div class="tr"><span>Discount ('+num(inv.discPct)+'%)</span><span>−'+fmt(t.disc)+'</span></div>';
+    if(t.ship>0) h+='<div class="tr"><span>Shipping</span><span>'+fmt(t.ship)+'</span></div>';
+  }
+  h+='<div class="tr grand"><span>'+(st==="paid"?'Total paid':'Total due')+'</span><span>'+fmt(t.total)+'</span></div></div>';
+  if(inv.notes) h+='<div class="pnote"><div class="plabel">Note</div>'+nl(inv.notes)+'</div>';
+  if(p.pay && st!=="paid") h+='<div class="pnote"><div class="plabel">How to pay</div>'+nl(p.pay)+'</div>';
+  h+='</div>'
+    +'<div class="tiny invtip" style="margin:10px 2px;">Tap “Print / Save PDF”, then choose Save as PDF. On iPhone/iPad: pinch the print preview open, then tap Share.</div>'
+    +'<div class="invactions">'
+    +(inv.status==="paid"
+        ? '<button class="mini" style="width:100%;margin-bottom:8px;" onclick="markPaid(\''+inv.id+'\',false)">Mark as unpaid</button>'
+        : '<button class="bigbtn" style="margin-bottom:8px;" onclick="markPaid(\''+inv.id+'\',true)">✓ Mark as paid</button>')
+    +'<button class="ghost" style="margin-bottom:8px;" onclick="invEditForm(\''+inv.id+'\')">Edit details (number, address, date, note)</button>'
+    +'<button class="danger" onclick="deleteInvoice(\''+inv.id+'\')">Delete invoice</button></div></div>';
+  $("invDoc").innerHTML=h;
+  $("invDoc").classList.add("open");
+  $("invDoc").scrollTop=0;
+  document.body.classList.add("invopen");
+}
+function closeInvoice(){
+  curInv=null;
+  $("invDoc").classList.remove("open");
+  document.body.classList.remove("invopen");
+  render();
+}
+function markPaid(id, paid){
+  var inv=invById(id); if(!inv) return;
+  inv.status=paid?"paid":"unpaid"; inv.paidDate=paid?ltoday():""; inv.up=Date.now();
+  save(); openInvoice(id);
+  toast(paid?"Marked paid.":"Marked unpaid.", function(){ markPaid(id,!paid); });
+}
+function invEditForm(id){
+  var inv=invById(id); if(!inv) return;
+  openSheet('<h2>Edit invoice #'+esc(inv.num)+'</h2><div class="sub">Items and totals can’t change here — delete and recreate the invoice for that.</div>'
+    +'<div class="row"><div class="grow"><label>Invoice #</label><input id="e-num" value="'+esc(inv.num)+'"></div>'
+    +'<div class="grow"><label>Date</label><input id="e-date" type="date" value="'+esc(inv.date)+'"></div></div>'
+    +'<label>Bill to</label><input id="e-name" value="'+esc(inv.name)+'">'
+    +'<label>Address</label><textarea id="e-addr" rows="3">'+esc(inv.addr)+'</textarea>'
+    +'<label>Email</label><input id="e-email" type="email" autocapitalize="off" value="'+esc(inv.email)+'">'
+    +'<label>Terms</label><select id="e-terms">'
+    +[[0,"Due on receipt"],[15,"Net 15"],[30,"Net 30"],[60,"Net 60"]].map(function(t){ return '<option value="'+t[0]+'"'+(inv.terms===t[0]?' selected':'')+'>'+t[1]+'</option>'; }).join("")
+    +'</select>'
+    +'<label>Note</label><textarea id="e-notes" rows="2">'+esc(inv.notes)+'</textarea>'
+    +'<div class="row" style="margin-top:16px;"><button class="mini grow" onclick="dismissSheet()">Cancel</button>'
+    +'<button class="bigbtn grow" style="margin:0;" onclick="saveInvEdit(\''+id+'\')">Save</button></div>');
+}
+function saveInvEdit(id){
+  var inv=invById(id); if(!inv) return;
+  var n=rv("e-name").trim(), no=rv("e-num").trim();
+  if(!n || !no){ alert("Number and name are required."); return; }
+  inv.num=no; inv.name=n; inv.date=rv("e-date")||inv.date; inv.addr=rv("e-addr"); inv.email=rv("e-email").trim();
+  inv.terms=parseInt(rv("e-terms"),10)||0; inv.due=addDays(inv.date,inv.terms); inv.notes=rv("e-notes"); inv.up=Date.now();
+  save(); dismissSheet(); openInvoice(id);
+}
+function deleteInvoice(id){
+  var inv=invById(id); if(!inv) return;
+  var direct=inv.type==="direct" && (inv.saleIds||[]).length>0;
+  var msg=direct
+    ? "Delete invoice #"+inv.num+"? This also removes the sales it logged and puts those copies back in stock."
+    : "Delete invoice #"+inv.num+"?"+(inv.type==="settle" ? " The shop’s sales stay in your records and become available to bill again." : "");
+  if(!confirm(msg)) return;
+  if(direct) (inv.saleIds||[]).forEach(function(sid){ removeSale(sid,true); });
+  S.invoices=S.invoices.filter(function(i){ return i.id!==id; });
+  tombPush("invoices",id); save();
+  closeInvoice();
+  toast("Invoice deleted.");
+}
+function invText(inv){
+  var t=invTotals(inv), p=S.profile||{};
+  var L=["INVOICE #"+inv.num, "Date: "+fmtDate(inv.date), "Due: "+(inv.terms>0?fmtDate(inv.due):"On receipt"), ""];
+  if(p.name) L.push("From: "+p.name+(p.email?" ("+p.email+")":""));
+  L.push("Bill to: "+inv.name, "");
+  if(inv.memo) L.push(inv.memo, "");
+  inv.items.forEach(function(it){ L.push(it.qty+" × "+it.desc+" @ "+fmt(it.unit)+" = "+fmt(round2(it.qty*it.unit))); });
+  L.push("");
+  if(t.disc>0) L.push("Discount ("+num(inv.discPct)+"%): −"+fmt(t.disc));
+  if(t.ship>0) L.push("Shipping: "+fmt(t.ship));
+  L.push("TOTAL DUE: "+fmt(t.total));
+  if(inv.notes) L.push("", inv.notes);
+  if(p.pay) L.push("", "How to pay:", p.pay);
+  return L.join("\n");
+}
+function copyInvoice(){
+  var inv=invById(curInv); if(!inv) return;
+  var txt=invText(inv);
+  function fallback(){
+    openSheet('<h2>Invoice text</h2><div class="sub">Select all, copy, and paste into an email.</div>'
+      +'<textarea style="width:100%;height:240px;margin-top:10px;">'+esc(txt)+'</textarea>'
+      +'<button class="bigbtn" style="margin-top:12px;" onclick="dismissSheet()">Done</button>');
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast("Invoice text copied."); }, fallback);
+  } else fallback();
+}
+function exportInvoicesCSV(){
+  var rows=[["invoice","date","due","bill_to","type","subtotal","discount","shipping","total","status","paid_date"]];
+  S.invoices.slice().sort(function(a,b){ return (a.date||"").localeCompare(b.date||""); }).forEach(function(i){
+    var t=invTotals(i);
+    rows.push([i.num, i.date, i.due, i.name, i.type==="settle"?"consignment statement":"direct", t.sub.toFixed(2), t.disc.toFixed(2),
+               t.ship.toFixed(2), t.total.toFixed(2), i.status, i.paidDate||""]);
+  });
+  download("book-box-invoices-"+today()+".csv", rows.map(function(r){ return r.map(csvEsc).join(","); }).join("\r\n"), "text/csv");
+}
 
 /* ================= boot ================= */
 selfTest();
