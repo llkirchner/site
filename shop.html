@@ -34,7 +34,7 @@ document.addEventListener('click', function(e) {
   var sec = a.closest('section');
   var card = a.closest('.shop-card, .ebook-thumb');
   var title = card && card.querySelector('h3, h4');
-  var series = { 'preorder': 'Steel City Suspense', 'steel-city': 'Steel City Suspense', 'featured': 'Queenpin Chronicles', 'queenpin': 'Queenpin Chronicles' };
+  var series = { 'steel-city': 'Steel City Suspense', 'featured': 'Queenpin Chronicles', 'queenpin': 'Queenpin Chronicles' };
   fbq('track', 'InitiateCheckout', {
     content_name: title ? title.textContent.trim() : '',
     content_category: sec ? (series[sec.id] || sec.id) : ''
@@ -228,17 +228,21 @@ a.btn-disabled:hover { border-color: #cfc9bc; color: #918c7d; }
 .praise .praise-label { display: block; font-weight: 700; font-size: 0.65rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--sig); margin-bottom: 0.2rem; }
 .card-cta.inline { margin-top: 0; margin-bottom: 1.2rem; }
 
-/* NETC: series ebook thumbnails */
-.ebook-row { max-width: 820px; margin: 2rem auto 0; }
-.ebook-row-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--sig); margin-bottom: 1rem; }
-.ebook-thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-.ebook-thumb { background: #fff; box-shadow: 0 6px 22px rgba(0,0,0,0.1); display: flex; gap: 1rem; padding: 1rem; align-items: center; }
-.ebook-thumb img { width: 90px; aspect-ratio: 2/3; object-fit: cover; flex-shrink: 0; }
-.ebook-thumb .card-tag { font-size: 0.68rem; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--sig); margin-bottom: 0.2rem; }
-.ebook-thumb h4 { font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; letter-spacing: 0.5px; line-height: 1.05; margin-bottom: 0.3rem; }
-.ebook-thumb .price { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; margin-bottom: 0.5rem; }
-.ebook-thumb .btn { padding: 0.6rem 1.1rem; font-size: 0.72rem; }
-@media (max-width: 600px) { .ebook-thumbs { grid-template-columns: 1fr; } }
+/* STEEL CITY E-BOOK CAROUSEL */
+.carousel { max-width: 820px; margin: 0 auto 3rem; position: relative; }
+.carousel-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--sig); margin-bottom: 1rem; }
+.carousel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track .slide { flex: 0 0 100%; scroll-snap-align: start; }
+.carousel-btn { position: absolute; top: 55%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--sig); background: #fff; color: var(--sig); font-size: 1.4rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: background 0.2s, color 0.2s; z-index: 2; }
+.carousel-btn:hover { background: var(--sig); color: #fff; }
+.carousel-btn.prev { left: -64px; }
+.carousel-btn.next { right: -64px; }
+.carousel-dots { display: flex; justify-content: center; gap: 0.6rem; margin-top: 1.2rem; }
+.carousel-dots button { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--sig); background: transparent; padding: 0; cursor: pointer; }
+.carousel-dots button[aria-current="true"] { background: var(--sig); }
+@media (max-width: 960px) { .carousel-btn { display: none; } }
+.welcome-buttons { display: flex; gap: 0.8rem; flex-wrap: wrap; }
 
 /* 6. BUYING QUESTIONS */
 .faq { max-width: 1000px; margin: 0 auto; }
@@ -309,79 +313,142 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
   <div>
     <p class="welcome-eyebrow">Straight From the Author</p>
     <h1>Welcome to My Bookstore</h1>
-    <p class="sub">Get personalized books, exclusive editions, and special releases available directly from LL Kirchner.</p>
-    <p class="small-biz">When you buy direct, you're supporting a small business. Thank you for letting me keep writing.</p>
-    <a href="#featured" class="btn btn-solid">Shop Signed Paperbacks</a>
+    <p class="sub">Personalized books &amp; exclusive editions, directly from LL Kirchner.</p>
+    <p class="small-biz">Buying direct supports a small business. Thank you for letting me keep writing.</p>
+    <div class="welcome-buttons">
+      <a href="#featured" class="btn btn-solid">Shop Queenpins</a>
+      <a href="#steel-city" class="btn btn-solid">Shop Steel City</a>
+    </div>
   </div>
 </section>
 
 <div class="quicknav">
-  <a href="#preorder">Now Entering the Chat</a>
+  <a href="#steel-city">Steel City Suspense</a>
   <a href="#featured">Holiday Gift Bundle</a>
   <a href="#queenpin">The Queenpin Chronicles</a>
-  <a href="#steel-city">Steel City Suspense</a>
   <a href="#memoirs">Memoirs</a>
   <a href="#questions">Buying Questions</a>
 </div>
 
-<!-- 2. NOW ENTERING THE CHAT (signed e-book) -->
-<section class="collection" id="preorder">
-  <div class="featured-grid single">
+<!-- 5. STEEL CITY SUSPENSE -->
+<section class="collection" id="steel-city">
+  <div class="collection-head">
+    <p class="collection-eyebrow">Steel City Suspense</p>
+    <h2>The Truth Is Dangerous. The Lies Are Deadly.</h2>
+    <p>Psychological suspense set in 1990s Pittsburgh, where the truth is never as simple as guilty or innocent.</p>
+  </div>
+  <div class="carousel" id="ebooks">
+    <p class="carousel-label">E-books</p>
+    <button class="carousel-btn prev" type="button" aria-label="Previous book">&#8249;</button>
+    <div class="carousel-track">
 
-    <div class="shop-card featured">
-      <img class="cover" src="/NETC-FINAL.jpg" alt="Now Entering the Chat cover">
-      <div class="card-body">
-        <p class="card-tag">Limited Edition Signed E-book | <span class="nocaps">Yes, I signed an e-book</span></p>
-        <h3>Now Entering the Chat</h3>
-        <p class="release-date">Available Now</p>
-        <p class="desc"><strong>The university hired her to make a university scandal disappear. They&rsquo;ll regret it.</strong></p>
-        <p class="price">$4.99</p>
-        <div class="card-cta inline">
-          <a href="https://buy.stripe.com/aFa4gyfW28bfgxz9ugbII06" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed E-book</a>
-          <p class="checkout-note">Secure Stripe checkout</p>
+      <div class="shop-card featured slide">
+        <img class="cover" src="/NETC-FINAL.jpg" alt="Now Entering the Chat cover">
+        <div class="card-body">
+          <p class="card-tag">Book Two &middot; E-book</p>
+          <h3>Now Entering the Chat</h3>
+          <p class="release-date">Available Now</p>
+          <p class="desc"><strong>The university hired her to make a university scandal disappear. They&rsquo;ll regret it.</strong></p>
+          <p class="price">$4.99</p>
+          <div class="card-cta inline">
+            <!-- BUY LINK: Now Entering the Chat ebook ($4.99) -->
+            <a href="https://buy.stripe.com/aFa4gyfW28bfgxz9ugbII06" class="btn btn-solid" target="_blank" rel="noopener">Order Now</a>
+            <p class="checkout-note">Secure Stripe checkout &middot; Delivered by BookFunnel</p>
+          </div>
+          <details class="more">
+            <summary>Read more</summary>
+            <p>Pittsburgh, 1996. After a college freshman accuses her professor of sexual assault, the university hires Jessica Greer to control the damage.</p>
+            <p>When Jessica finds evidence clearing the professor, St. Augie&rsquo;s University declares victory.</p>
+            <p>Then his accuser turns up dead.</p>
+            <p>Jessica knows something is terribly wrong with this story, and she won&rsquo;t stop until she finds out what really happened.</p>
+            <p>A new psychological suspense from bestselling author L.L. Kirchner. Available now.</p>
+          </details>
         </div>
-        <div class="special-box filled">
-          <span class="label">Why This Edition Is Special</span>
-          Your exclusive Reader's Edition features LL's signature and a bonus read.
-        </div>
-        <details class="more">
-          <summary>Read more</summary>
-          <p>Pittsburgh, 1996. After a college freshman accuses her professor of sexual assault, the university hires Jessica Greer to control the damage.</p>
-          <p>When Jessica finds evidence clearing the professor, St. Augie&rsquo;s University declares victory.</p>
-          <p>Then his accuser turns up dead.</p>
-          <p>Jessica knows something is terribly wrong with this story, and she won&rsquo;t stop until she finds out what really happened.</p>
-          <p>A new psychological suspense from bestselling author L.L. Kirchner. Available now.</p>
-        </details>
       </div>
-    </div>
 
+      <div class="shop-card featured slide">
+        <img class="cover" src="/The-Critic-final-with.blurb.jpg" alt="The Critic cover">
+        <div class="card-body">
+          <p class="card-tag">Book One &middot; E-book</p>
+          <h3>The Critic</h3>
+          <p class="desc">He took her column. Then someone poisoned him. She didn't do it &mdash; she's pretty sure &mdash; but her mental health history has a way of making her doubt herself. And if she can't trust her own memory, how is she supposed to prove her innocence?</p>
+          <p class="praise"><span class="praise-label">Praise for The Critic</span>&ldquo;red herrings galore, and nonstop &rsquo;90s nostalgia in this entertaining, clever thriller.&hellip; A bona fide win.&rdquo; &mdash;Jaime Lynn Hendricks, <em>Their Double Lives</em></p>
+          <p class="price">$4.99</p>
+          <div class="card-cta inline">
+            <!-- BUY LINK: The Critic ebook ($4.99) -->
+            <a href="https://buy.stripe.com/fZubJ0fW2dvz6WZ49WbII0a" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
+            <p class="checkout-note">Secure Stripe checkout &middot; Delivered by BookFunnel</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="shop-card featured slide">
+        <img class="cover" src="/SCC-BURN-COVER.jpg" alt="Steel City Burn cover">
+        <div class="card-body">
+          <p class="card-tag">Prequel &middot; E-book</p>
+          <h3>Steel City Burn</h3>
+          <p class="desc">She has a PR day job, a journalism degree she&rsquo;s not using, and one shot at landing a dream job as a critic for the city&rsquo;s hottest alt-newsweekly. What she gets instead is a disaster of a play, a theater full of people with knives out for each other, and a target on her back. Start here. Before everything goes wrong.</p>
+          <p class="price">$0.99</p>
+          <div class="card-cta inline">
+            <!-- BUY LINK: Steel City Burn ebook ($0.99) -->
+            <a href="https://buy.stripe.com/6oUeVcdNU0INepr21ObII0d" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
+            <p class="checkout-note">Secure Stripe checkout &middot; Delivered by BookFunnel</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <button class="carousel-btn next" type="button" aria-label="Next book">&#8250;</button>
+    <div class="carousel-dots"></div>
   </div>
 
-  <div class="ebook-row">
-    <p class="ebook-row-label">Also in the Series &middot; E-books</p>
-    <div class="ebook-thumbs">
-      <div class="ebook-thumb">
-        <img src="/The-Critic-final-with.blurb.jpg" alt="The Critic cover">
-        <div>
-          <p class="card-tag">Book One &middot; E-book</p>
-          <h4>The Critic</h4>
-          <p class="price">$4.99</p>
-          <!-- BUY LINK: The Critic ebook ($4.99) -->
-          <a href="https://buy.stripe.com/fZubJ0fW2dvz6WZ49WbII0a" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
-        </div>
-      </div>
-      <div class="ebook-thumb">
-        <img src="/SCC-BURN-COVER.jpg" alt="Steel City Burn cover">
-        <div>
-          <p class="card-tag">Prequel &middot; E-book</p>
-          <h4>Steel City Burn</h4>
-          <p class="price">$0.99</p>
-          <!-- BUY LINK: Steel City Burn ebook ($0.99) -->
-          <a href="https://buy.stripe.com/6oUeVcdNU0INepr21ObII0d" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
+  <div class="shop-grid small">
+
+    <div class="shop-card">
+      <img class="cover" src="/The-Critic-final-with.blurb.jpg" alt="The Critic cover">
+      <div class="card-body">
+        <h3>The Critic</h3>
+        <p class="desc">He took her column. Then someone poisoned him. She didn't do it &mdash; she's pretty sure &mdash; but her mental health history has a way of making her doubt herself. And if she can't trust her own memory, how is she supposed to prove her innocence?</p>
+        <p class="praise"><span class="praise-label">Praise for The Critic</span>&ldquo;red herrings galore, and nonstop &rsquo;90s nostalgia in this entertaining, clever thriller.&hellip; A bona fide win.&rdquo; &mdash;Jaime Lynn Hendricks, <em>Their Double Lives</em></p>
+        <p class="price">$17.99 <span class="ship">+ $1 shipping</span></p>
+        <div class="card-cta">
+          <!-- BUY LINK: The Critic signed paperback -->
+          <a href="https://buy.stripe.com/9B69ASeRY4Z34OR7m8bII0c" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
+          <p class="checkout-note">Secure Stripe checkout</p>
         </div>
       </div>
     </div>
-    <p class="checkout-note">Secure Stripe checkout &middot; Delivered by BookFunnel</p>
+
+    <div class="shop-card">
+      <div class="cover-ph" role="img" aria-label="The Heiress">
+        <p class="ph-series">Steel City Suspense &middot; Book Three</p>
+        <p class="ph-title">The<br>Heiress</p>
+        <p class="ph-author">L.L. Kirchner</p>
+      </div>
+      <div class="card-body">
+        <p class="card-tag">Book Three</p>
+        <h3>The Heiress</h3>
+        <p class="desc">Pittsburgh 1997. After her husband&rsquo;s suspicious death, a celebutante goes missing, along with her sobriety minder.</p>
+        <p class="release-date coming">Coming in 2027.</p>
+        <div class="card-cta">
+          <a href="/heiress" class="btn btn-disabled">Coming Soon</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="shop-card">
+      <img class="cover" src="/SCC-BURN-COVER.jpg" alt="Steel City Burn cover">
+      <div class="card-body">
+        <p class="card-tag">Free Prequel</p>
+        <h3>Steel City Burn</h3>
+        <p class="desc">She has a PR day job, a journalism degree she&rsquo;s not using, and one shot at landing a dream job as a critic for the city&rsquo;s hottest alt-newsweekly. What she gets instead is a disaster of a play, a theater full of people with knives out for each other, and a target on her back. Start here. Before everything goes wrong.</p>
+        <p class="price">Free</p>
+        <div class="card-cta">
+          <a href="https://dl.bookfunnel.com/fdqpuohz54" class="btn btn-solid" target="_blank" rel="noopener">Download the Free Prequel</a>
+        </div>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -495,65 +562,6 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
 
 <hr class="divider">
 
-<!-- 5. STEEL CITY SUSPENSE -->
-<section class="collection" id="steel-city">
-  <div class="collection-head">
-    <p class="collection-eyebrow">Steel City Suspense</p>
-    <h2>The Truth Is Dangerous. The Lies Are Deadly.</h2>
-    <p>Psychological suspense set in 1990s Pittsburgh, where the truth is never as simple as guilty or innocent.</p>
-  </div>
-  <div class="shop-grid small">
-
-    <div class="shop-card">
-      <img class="cover" src="/The-Critic-final-with.blurb.jpg" alt="The Critic cover">
-      <div class="card-body">
-        <h3>The Critic</h3>
-        <p class="desc">He took her column. Then someone poisoned him. She didn't do it &mdash; she's pretty sure &mdash; but her mental health history has a way of making her doubt herself. And if she can't trust her own memory, how is she supposed to prove her innocence?</p>
-        <p class="praise"><span class="praise-label">Praise for The Critic</span>&ldquo;red herrings galore, and nonstop &rsquo;90s nostalgia in this entertaining, clever thriller.&hellip; A bona fide win.&rdquo; &mdash;Jaime Lynn Hendricks, <em>Their Double Lives</em></p>
-        <p class="price">$17.99 <span class="ship">+ $1 shipping</span></p>
-        <div class="card-cta">
-          <!-- BUY LINK: The Critic signed paperback -->
-          <a href="https://buy.stripe.com/9B69ASeRY4Z34OR7m8bII0c" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
-          <p class="checkout-note">Secure Stripe checkout</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="shop-card">
-      <div class="cover-ph" role="img" aria-label="The Heiress">
-        <p class="ph-series">Steel City Suspense &middot; Book Three</p>
-        <p class="ph-title">The<br>Heiress</p>
-        <p class="ph-author">L.L. Kirchner</p>
-      </div>
-      <div class="card-body">
-        <p class="card-tag">Book Three</p>
-        <h3>The Heiress</h3>
-        <p class="desc">Pittsburgh 1997. After her husband&rsquo;s suspicious death, a celebutante goes missing, along with her sobriety minder.</p>
-        <p class="release-date coming">Coming in 2027.</p>
-        <div class="card-cta">
-          <a href="/heiress" class="btn btn-disabled">Coming Soon</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="shop-card">
-      <img class="cover" src="/SCC-BURN-COVER.jpg" alt="Steel City Burn cover">
-      <div class="card-body">
-        <p class="card-tag">Free Prequel</p>
-        <h3>Steel City Burn</h3>
-        <p class="desc">She has a PR day job, a journalism degree she&rsquo;s not using, and one shot at landing a dream job as a critic for the city&rsquo;s hottest alt-newsweekly. What she gets instead is a disaster of a play, a theater full of people with knives out for each other, and a target on her back. Start here. Before everything goes wrong.</p>
-        <p class="price">Free</p>
-        <div class="card-cta">
-          <a href="https://dl.bookfunnel.com/fdqpuohz54" class="btn btn-solid" target="_blank" rel="noopener">Download the Free Prequel</a>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<hr class="divider">
-
 <!-- 6. MEMOIRS -->
 <section class="collection" id="memoirs">
   <div class="collection-head">
@@ -608,7 +616,7 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
   <div class="faq">
     <details>
       <summary>Can I get my book personalized?</summary>
-      <p>All books are signed.</p>
+      <p>Yes. Add the name at checkout under &ldquo;Who should I sign it to?&rdquo; Leave it blank for a signature only.</p>
     </details>
     <details>
       <summary>How much is shipping, and how long does it take?</summary>
@@ -629,6 +637,35 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
   </div>
   <p>&copy; 2026 L.L. Kirchner. All rights reserved.</p>
 </footer>
+
+<script>
+(function () {
+  var c = document.querySelector('.carousel');
+  if (!c) return;
+  var track = c.querySelector('.carousel-track');
+  var slides = track.querySelectorAll('.slide');
+  var dotsWrap = c.querySelector('.carousel-dots');
+  var dots = [];
+  function go(i) {
+    i = (i + slides.length) % slides.length;
+    track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+  }
+  function current() { return Math.round(track.scrollLeft / track.clientWidth); }
+  slides.forEach(function (s, i) {
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.setAttribute('aria-label', 'Show book ' + (i + 1));
+    d.addEventListener('click', function () { go(i); });
+    dotsWrap.appendChild(d);
+    dots.push(d);
+  });
+  function mark() { var n = current(); dots.forEach(function (d, i) { d.setAttribute('aria-current', i === n ? 'true' : 'false'); }); }
+  c.querySelector('.prev').addEventListener('click', function () { go(current() - 1); });
+  c.querySelector('.next').addEventListener('click', function () { go(current() + 1); });
+  track.addEventListener('scroll', function () { window.requestAnimationFrame(mark); });
+  mark();
+})();
+</script>
 
 </body>
 </html>
