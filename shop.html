@@ -107,18 +107,16 @@ a.btn-disabled:hover { border-color: #cfc9bc; color: #918c7d; }
 
 /* 1. COMPACT WELCOME */
 .welcome {
-  max-width: 1000px;
+  max-width: 640px;
   margin: 0 auto;
-  padding: 3rem 2rem 2.5rem;
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 2.5rem;
-  align-items: center;
+  padding: 1.6rem 1.5rem 1.6rem;
+  text-align: center;
 }
-.welcome-photo img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: center 30%; box-shadow: 0 10px 30px rgba(0,0,0,0.18); }
-.welcome-eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--sig); margin-bottom: 0.5rem; }
-.welcome h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.4rem, 6vw, 3.8rem); line-height: 1; letter-spacing: 1px; margin-bottom: 0.9rem; }
-.welcome p.sub { color: #444; max-width: 480px; margin-bottom: 1.5rem; }
+.welcome-eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--sig); margin-bottom: 0.4rem; }
+.welcome h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1; letter-spacing: 1px; margin-bottom: 1rem; }
+.welcome-photo { margin: 0 auto 1.1rem; }
+.welcome-photo img { width: 100%; height: clamp(170px, 30vh, 340px); object-fit: cover; object-position: center 30%; box-shadow: 0 10px 30px rgba(0,0,0,0.18); }
+.welcome-photo figcaption { font-size: 0.92rem; color: #444; line-height: 1.5; margin-top: 0.7rem; }
 
 /* QUICK NAV STRIP */
 .quicknav {
@@ -191,6 +189,7 @@ a.btn-disabled:hover { border-color: #cfc9bc; color: #918c7d; }
 .special-box.filled { font-style: normal; }
 .special-box .label { display: block; font-style: normal; font-weight: 700; font-size: 0.68rem; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 0.3rem; }
 
+.backorder-note { font-size: 0.74rem; font-weight: 700; color: var(--sig); text-align: center; margin: 0.35rem 0 0.6rem; line-height: 1.4; }
 .checkout-note { font-size: 0.72rem; color: #888; margin-top: 0.6rem; text-align: center; }
 
 .card-cta { margin-top: auto; }
@@ -237,7 +236,7 @@ a.btn-disabled:hover { border-color: #cfc9bc; color: #918c7d; }
 .price-line { font-size: 0.85rem; color: #444; margin-bottom: 0.9rem; line-height: 1.6; }
 .price-line b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.25rem; letter-spacing: 0.5px; color: var(--dark); }
 
-.welcome-buttons { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.welcome-buttons { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
 .welcome-buttons .btn { padding: 0.85rem 1.2rem; font-size: 0.74rem; }
 
 /* 6. BUYING QUESTIONS */
@@ -271,9 +270,12 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
 }
 @media (max-width: 700px) {
   .nav-links { display: none; }
-  .welcome { grid-template-columns: 110px 1fr; gap: 1.25rem; padding: 1.75rem 1.25rem 1.5rem; }
-  .welcome p.sub { font-size: 0.92rem; margin-bottom: 1.1rem; }
-  .welcome .btn { padding: 0.8rem 1.2rem; }
+  .welcome { padding: 1.1rem 1.1rem 1.2rem; }
+  .welcome-eyebrow { font-size: 0.68rem; letter-spacing: 1.5px; }
+  .welcome h1 { margin-bottom: 0.7rem; }
+  .welcome-photo figcaption { font-size: 0.82rem; margin-top: 0.5rem; }
+  .welcome-buttons { gap: 0.4rem; }
+  .welcome-buttons .btn { padding: 0.7rem 0.75rem; font-size: 0.66rem; letter-spacing: 1px; }
   .quicknav { gap: 1.25rem; }
   .collection { padding: 3rem 1.25rem; }
 }
@@ -303,19 +305,16 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
 
 <!-- 1. COMPACT PERSONAL WELCOME (replaces full-screen hero + Meet Me at My Table) -->
 <section class="welcome">
-  <div class="welcome-photo">
+  <p class="welcome-eyebrow">Signed books &amp; exclusive editions straight from the author.</p>
+  <h1>Welcome to My Bookstore</h1>
+  <figure class="welcome-photo">
     <img src="https://raw.githubusercontent.com/llkirchner/site/main/LL_at_Water_Street.jpg" alt="L.L. Kirchner at her book table">
-  </div>
-  <div>
-    <p class="welcome-eyebrow">Straight From the Author</p>
-    <h1>Welcome to My Bookstore</h1>
-    <p class="sub">Personalized books &amp; exclusive editions, directly from LL Kirchner.</p>
-    <p class="small-biz">Buying direct supports a small business. Thank you for letting me keep writing.</p>
-    <div class="welcome-buttons">
-      <a href="#queenpin" class="btn btn-solid">Shop Queenpins</a>
-      <a href="#steel-city" class="btn btn-solid">Shop Steel City</a>
-      <a href="#memoirs" class="btn btn-solid">Shop Memoirs</a>
-    </div>
+    <figcaption><em>Thank you for buying direct and supporting my small business so I can keep bringing you stories.</em></figcaption>
+  </figure>
+  <div class="welcome-buttons">
+    <a href="#queenpin" class="btn btn-solid">Shop Queenpins</a>
+    <a href="#steel-city" class="btn btn-solid">Shop Steel City</a>
+    <a href="#memoirs" class="btn btn-solid">Shop Memoirs</a>
   </div>
 </section>
 
@@ -328,7 +327,6 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
   <div class="collection-head">
     <p class="collection-eyebrow">Steel City Trilogy</p>
     <p class="series-titles"><em>The Critic</em><span class="sep">|</span><em>Now Entering the Chat</em><span class="sep">|</span><em>The Heiress</em> (Coming in 2027)</p>
-    <p class="signed-note">Paperbacks Signed by the Author</p>
     <h2>The Lies Are Dangerous. The Truth Is Deadly.</h2>
     <p>Psychological suspense set in 1990s Pittsburgh, where the truth is never as simple as guilty or innocent.</p>
     <div class="head-buttons">
@@ -351,6 +349,7 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
           <a href="https://buy.stripe.com/fZubJ0fW2dvz6WZ49WbII0a" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
           <!-- BUY LINK: The Critic signed paperback ($17.99 + $1 shipping) -->
           <a href="https://buy.stripe.com/9B69ASeRY4Z34OR7m8bII0c" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
+          <p class="backorder-note">Out of stock: on back order. Ships as soon as possible.</p>
           <p class="checkout-note">Secure Stripe checkout</p>
         </div>
       </div>
@@ -368,6 +367,7 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
           <a href="https://buy.stripe.com/aFa4gyfW28bfgxz9ugbII06" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
           <!-- BUY LINK: Now Entering the Chat signed paperback ($17.99 + $1 shipping) -->
           <a href="https://buy.stripe.com/7sY4gyh06637gxz35SbII0e" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
+          <p class="backorder-note">Out of stock: on back order. Ships as soon as possible.</p>
           <p class="checkout-note">Secure Stripe checkout</p>
         </div>
       </div>
@@ -385,9 +385,8 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
   <div class="collection-head">
     <p class="collection-eyebrow">Queenpin Trilogy</p>
     <p class="series-titles"><em>Florida Girls</em><span class="sep">|</span><em>Vegas Girls</em><span class="sep">|</span><em>Havana Girls</em></p>
-    <p class="signed-note">Paperbacks Signed by the Author</p>
     <h2>Three Books. One Mob War.</h2>
-    <p>It starts with a war bond tour. It ends with a mob war that spans Florida, Vegas, and Havana.</p>
+    <p>It starts with a war bond tour. It ends with a mob war that spans Florida, Vegas, and Havana. Bundle and save.</p>
   </div>
   <div class="featured-grid single">
 
@@ -410,6 +409,7 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
         <div class="card-cta">
           <!-- BUY LINK: Queenpin bundle ($54 + $3 shipping) -->
           <a href="https://buy.stripe.com/fZuaEW8tA63795721ObII00" class="btn btn-solid" target="_blank" rel="noopener">Buy the Signed Bundle</a>
+          <p class="backorder-note">Out of stock: on back order. Ships as soon as possible.</p>
           <p class="checkout-note">Secure Stripe checkout</p>
         </div>
       </div>
@@ -417,6 +417,21 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
 
   </div>
 
+  <div class="featured-grid single" style="margin-top:2rem;">
+    <div class="shop-card featured">
+      <img class="cover" src="/4.11.25%20THE%20DEB%20COVER.jpg" alt="The Debutante cover">
+      <div class="card-body">
+        <p class="card-tag">Series Intro &middot; E-book Only</p>
+        <h3>The Debutante</h3>
+        <p class="price-line">E-book <b>$1.99</b></p>
+        <div class="card-cta inline">
+          <!-- BUY LINK: The Debutante ebook ($1.99) -->
+          <a href="https://buy.stripe.com/8x25kC6lscrv4OR35SbII0l" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
+          <p class="checkout-note">Secure Stripe checkout</p>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="shop-grid small" style="margin-top:2rem;">
 
     <div class="shop-card">
@@ -433,6 +448,7 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
         <div class="card-cta">
           <!-- BUY LINK: Florida Girls ($20 + $1 shipping) -->
           <a href="https://buy.stripe.com/5kQ28q6lsfDHdlnbCobII01" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
+          <p class="backorder-note">Out of stock: on back order. Ships as soon as possible.</p>
           <p class="checkout-note">Secure Stripe checkout</p>
         </div>
       </div>
@@ -452,6 +468,7 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
         <div class="card-cta">
           <!-- BUY LINK: Vegas Girls ($20 + $1 shipping) -->
           <a href="https://buy.stripe.com/14AbJ0aBIbnra9bgWIbII02" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
+          <p class="backorder-note">Out of stock: on back order. Ships as soon as possible.</p>
           <p class="checkout-note">Secure Stripe checkout</p>
         </div>
       </div>
@@ -471,26 +488,12 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
         <div class="card-cta">
           <!-- BUY LINK: Havana Girls ($20 + $1 shipping) -->
           <a href="https://buy.stripe.com/aFa3cu9xE9fj2GJdKwbII03" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
+          <p class="backorder-note">Out of stock: on back order. Ships as soon as possible.</p>
           <p class="checkout-note">Secure Stripe checkout</p>
         </div>
       </div>
     </div>
 
-    <div class="shop-card">
-      <div class="cover-ph" role="img" aria-label="The Debutante">
-        <p class="ph-series">The Queenpin Chronicles</p>
-        <p class="ph-title">The<br>Debutante</p>
-        <p class="ph-author">L.L. Kirchner</p>
-      </div>
-      <div class="card-body">
-        <p class="card-tag">Series Intro &middot; E-book Only</p>
-        <h3>The Debutante</h3>
-        <p class="price-line">E-book <b>$1.99</b></p>
-        <div class="card-cta">
-          <!-- BUY LINK: The Debutante ebook ($1.99) -->
-          <a href="https://buy.stripe.com/8x25kC6lscrv4OR35SbII0l" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
-          <p class="checkout-note">Secure Stripe checkout</p>
-        </div>
       </div>
     </div>
 
@@ -518,6 +521,7 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
         <div class="card-cta">
           <!-- BUY LINK: American Lady Creature signed paperback ($15.99 + $1 shipping) -->
           <a href="https://buy.stripe.com/28E28qfW23UZ2GJ5e0bII0g" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
+          <p class="backorder-note">Out of stock: on back order. Ships as soon as possible.</p>
           <p class="checkout-note">Secure Stripe checkout</p>
         </div>
       </div>
@@ -533,8 +537,10 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
         <div class="card-cta">
           <!-- BUY LINK: Blissful Thinking signed paperback ($17.99 + $1 shipping) -->
           <a href="https://buy.stripe.com/3cI3cubFM1MRa9bfSEbII0h" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
+          <p class="backorder-note">Out of stock: on back order. Ships as soon as possible.</p>
           <!-- BUY LINK: Blissful Thinking signed hardcover ($24.99 + $1 shipping) -->
           <a href="https://buy.stripe.com/28E5kC8tAcrv5SVaykbII0i" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Hardcover</a>
+          <p class="backorder-note">Out of stock: on back order. Ships as soon as possible.</p>
           <p class="checkout-note">Secure Stripe checkout</p>
         </div>
       </div>
@@ -559,6 +565,10 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
     <details>
       <summary>How much is shipping, and how long does it take?</summary>
       <p>Shipping is $1 for a single book and $3 for the Queenpin gift bundle. Ground shipping varies by location. Expedited service is available at cost, <a href="/contact.html">contact us</a>.</p>
+    </details>
+    <details>
+      <summary>What if an item says out of stock?</summary>
+      <p>If an item says out of stock, we will fulfill it as soon as possible. Please do not purchase out-of-stock items for time-sensitive occasions.</p>
     </details>
     <details>
       <summary>Where do you ship?</summary>
