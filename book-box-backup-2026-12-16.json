@@ -1,0 +1,1002 @@
+{
+ "tomb": {
+  "sales": [
+   "mrl9icfh2iiv8",
+   "mv74p1bw6w1yu",
+   "mv74pcgahkfek",
+   "mv74onqzan8cz",
+   "mv74pkm0p0o1b",
+   "mxau0zl19gh0l",
+   "mxau15d9i06ij"
+  ],
+  "giveaways": [],
+  "books": [
+   "mref11x0uv4n85",
+   "mref4yys6bfts5",
+   "mref11x0t6kgh0",
+   "mref11x01655e1",
+   "mref4yysigpqa2",
+   "mref4yysclqhz3",
+   "mref4yys28ld84",
+   "mref4yys95m176",
+   "mrfpco4xymepr",
+   "mref4cfn03c860",
+   "mref4cfnoi6qj1",
+   "mref4cfn6hhom2",
+   "mref4cfnmpuvz5",
+   "mwih6k2bclzhr",
+   "mrezt81esfewh",
+   "mref4cfnof7453",
+   "mref4cfne4azf4",
+   "mref4cfndle0e6"
+  ],
+  "events": [],
+  "shops": [
+   "mreflng72ok1l",
+   "mrgqkic4943fy",
+   "mrgxdd2hi2lfv"
+  ],
+  "invoices": [],
+  "losses": []
+ },
+ "sales": [
+  {
+   "id": "mrgvmz4npb82n",
+   "ts": 1783805332055,
+   "bookId": "mrgvgf9lmdotx",
+   "title": "Florida Girls",
+   "format": "Special edition",
+   "qty": 1,
+   "price": 10,
+   "take": 6,
+   "cost": 0,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "mrgvo5vhmau2d",
+   "ts": 1783805387453,
+   "bookId": "mref11x04qvvv2",
+   "title": "Florida Girls",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 12,
+   "cost": 12.67,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "mrgvonkfrhwko",
+   "ts": 1783805410383,
+   "bookId": "mref11x0e0xot6",
+   "title": "The Critic",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 12,
+   "cost": 7.609999999999999,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "mrkwukwxwbsmg",
+   "ts": 1784049231201,
+   "bookId": "mref11x0e0xot6",
+   "title": "The Critic",
+   "format": "IngramSpark",
+   "qty": 10,
+   "price": 20,
+   "take": 12,
+   "cost": 7.609999999999999,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgxdd2hi2lfv"
+  },
+  {
+   "id": "mrl9ilpem94y4",
+   "ts": 1784070507362,
+   "bookId": "mref11x0e0xot6",
+   "title": "The Critic",
+   "format": "IngramSpark",
+   "qty": 10,
+   "price": 12,
+   "take": 12,
+   "cost": 7.609999999999999,
+   "channel": "event",
+   "eventId": "mrkykga4jpby7",
+   "shopId": null
+  },
+  {
+   "id": "msdrlty690xjo",
+   "ts": 1785793944030,
+   "bookId": "mref11x04qvvv2",
+   "title": "Florida Girls",
+   "format": "IngramSpark",
+   "qty": 3,
+   "price": 20,
+   "take": 12,
+   "cost": 12.67,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "mtk0zf3en4pro",
+   "ts": 1788349273898,
+   "bookId": "mref11x0v67g14",
+   "title": "Havana Girls",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 12,
+   "cost": 12.67,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "mtk0zwd3stc6f",
+   "ts": 1788349296279,
+   "bookId": "mref11x0e0xot6",
+   "title": "The Critic",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 12,
+   "cost": 7.609999999999999,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "mtk10flplv1br",
+   "ts": 1788349321213,
+   "bookId": "mref11x03vdec3",
+   "title": "Vegas Girls",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 12,
+   "cost": 12.67,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "mtk1119exum0e",
+   "ts": 1788349349282,
+   "bookId": "mref11x04qvvv2",
+   "title": "Florida Girls",
+   "format": "IngramSpark",
+   "qty": 5,
+   "price": 20,
+   "take": 12,
+   "cost": 12.67,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "musmlk9hto9bw",
+   "ts": 1791046090709,
+   "bookId": "mtk35tiq9rcvg",
+   "title": "Florida Girls",
+   "format": "Amazon",
+   "qty": 2,
+   "price": 19.99,
+   "take": 11.993999999999998,
+   "cost": 7.16,
+   "channel": "outright",
+   "eventId": null,
+   "shopId": "musmhvockkai4"
+  },
+  {
+   "id": "musmlyfxdx8l1",
+   "ts": 1791046109085,
+   "bookId": "mref11x0v67g14",
+   "title": "Havana Girls",
+   "format": "IngramSpark",
+   "qty": 2,
+   "price": 20,
+   "take": 12,
+   "cost": 12.67,
+   "channel": "outright",
+   "eventId": null,
+   "shopId": "musmhvockkai4"
+  },
+  {
+   "id": "musmpxry9t30q",
+   "ts": 1791046294846,
+   "bookId": "mref11x03vdec3",
+   "title": "Vegas Girls",
+   "format": "IngramSpark",
+   "qty": 2,
+   "price": 20,
+   "take": 12,
+   "cost": 12.67,
+   "channel": "outright",
+   "eventId": null,
+   "shopId": "musmhvockkai4"
+  },
+  {
+   "id": "musmqtrp4z4nm",
+   "ts": 1791046336309,
+   "bookId": "mref11x0e0xot6",
+   "title": "The Critic",
+   "format": "IngramSpark",
+   "qty": 12,
+   "price": 20,
+   "take": 12,
+   "cost": 7.609999999999999,
+   "channel": "outright",
+   "eventId": null,
+   "shopId": "musmhvockkai4"
+  },
+  {
+   "id": "mw9hchmp2x3oi",
+   "ts": 1794241976641,
+   "bookId": "mref11x04qvvv2",
+   "title": "Florida Girls",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 12,
+   "cost": 12.67,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "mw9hd1es3j5xz",
+   "ts": 1794242002276,
+   "bookId": "mtk35tiq9rcvg",
+   "title": "Florida Girls",
+   "format": "Amazon",
+   "qty": 2,
+   "price": 20,
+   "take": 12,
+   "cost": 6.97,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "mwigrn28616a4",
+   "ts": 1794785199488,
+   "bookId": "mref11x0v67g14",
+   "title": "Havana Girls",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 20,
+   "cost": 12.67,
+   "channel": "event",
+   "eventId": "mtk3a0q95d3ng",
+   "shopId": null
+  },
+  {
+   "id": "mwigrwpg5wcjp",
+   "ts": 1794785211988,
+   "bookId": "mref11x0v67g14",
+   "title": "Havana Girls",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 20,
+   "cost": 12.67,
+   "channel": "event",
+   "eventId": "mtk3a0q95d3ng",
+   "shopId": null
+  },
+  {
+   "id": "mwigs9mcri5e7",
+   "ts": 1794785228724,
+   "bookId": "mref11x03vdec3",
+   "title": "Vegas Girls",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 20,
+   "cost": 12.67,
+   "channel": "event",
+   "eventId": "mtk3a0q95d3ng",
+   "shopId": null
+  },
+  {
+   "id": "mwigsh5duffdy",
+   "ts": 1794785238481,
+   "bookId": "mtk35tiq9rcvg",
+   "title": "Florida Girls",
+   "format": "Amazon",
+   "qty": 1,
+   "price": 19.99,
+   "take": 19.99,
+   "cost": 6.97,
+   "channel": "event",
+   "eventId": "mtk3a0q95d3ng",
+   "shopId": null
+  },
+  {
+   "id": "mwih059ayo9rp",
+   "ts": 1794785596318,
+   "bookId": "mtk35tiq9rcvg",
+   "title": "Florida Girls",
+   "format": "Amazon",
+   "qty": 1,
+   "price": 19.99,
+   "take": 19.99,
+   "cost": 6.97,
+   "channel": "event",
+   "eventId": "mtk3a0q95d3ng",
+   "shopId": null
+  },
+  {
+   "id": "mwih43ujl2eyc",
+   "ts": 1794785781115,
+   "bookId": "mref11x0e0xot6",
+   "title": "The Critic",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 20,
+   "cost": 7.609999999999999,
+   "channel": "event",
+   "eventId": "mtk3a0q95d3ng",
+   "shopId": null
+  },
+  {
+   "id": "mwih6r2ro3c50",
+   "ts": 1794785904531,
+   "bookId": "mv74i3bwh7bz0",
+   "title": "The Critic",
+   "format": "Amazon",
+   "qty": 1,
+   "price": 0,
+   "take": 0,
+   "cost": 0,
+   "channel": "event",
+   "eventId": "mtk3a0q95d3ng",
+   "shopId": null
+  },
+  {
+   "id": "mxau0uthlhpfm",
+   "ts": 1796500517383,
+   "bookId": "mxat83zwxf92l",
+   "title": "NETC",
+   "format": "Paperback",
+   "qty": 1,
+   "price": 0,
+   "take": 0,
+   "cost": 0,
+   "channel": "event",
+   "eventId": "mxat7edjnfeh4",
+   "shopId": null
+  },
+  {
+   "id": "mxau24ci65p1j",
+   "ts": 1796500576386,
+   "bookId": "mv74i3bwh7bz0",
+   "title": "The Critic",
+   "format": "Amazon",
+   "qty": 1,
+   "price": 0,
+   "take": 0,
+   "cost": 0,
+   "channel": "event",
+   "eventId": "mxat7edjnfeh4",
+   "shopId": null
+  },
+  {
+   "id": "768d6b30f9hai1",
+   "ts": 1783915200000,
+   "bookId": "mref11x0e0xot6",
+   "title": "The Critic",
+   "format": "IngramSpark",
+   "qty": 39,
+   "price": 17.99,
+   "take": 17.99,
+   "cost": 7.6,
+   "channel": "count",
+   "eventId": null,
+   "shopId": null,
+   "note": "opening events, not logged at the time"
+  },
+  {
+   "id": "768d6b30ee2ss2",
+   "ts": 1797285309234,
+   "bookId": "mv74i3bwh7bz0",
+   "title": "The Critic",
+   "format": "Amazon",
+   "qty": 10,
+   "price": 17.99,
+   "take": 17.99,
+   "cost": 6.18,
+   "channel": "count",
+   "eventId": null,
+   "shopId": null
+  },
+  {
+   "id": "768d6b304hxqd3",
+   "ts": 1797285309235,
+   "bookId": "lp768d6b308v1vm0",
+   "title": "The Critic",
+   "format": "Large print",
+   "qty": 2,
+   "price": 17.99,
+   "take": 17.99,
+   "cost": 8.5,
+   "channel": "count",
+   "eventId": null,
+   "shopId": null
+  },
+  {
+   "id": "768d6b30h7u6p4",
+   "ts": 1797285309236,
+   "bookId": "mref11x0v67g14",
+   "title": "Havana Girls",
+   "format": "IngramSpark",
+   "qty": 1,
+   "price": 20,
+   "take": 20,
+   "cost": 12.67,
+   "channel": "count",
+   "eventId": null,
+   "shopId": null
+  },
+  {
+   "id": "768d6b30zmoun5",
+   "ts": 1797285309237,
+   "bookId": "mref11x03vdec3",
+   "title": "Vegas Girls",
+   "format": "IngramSpark",
+   "qty": 4,
+   "price": 20,
+   "take": 20,
+   "cost": 12.67,
+   "channel": "count",
+   "eventId": null,
+   "shopId": null
+  },
+  {
+   "id": "768d6b30oau526",
+   "ts": 1797285309238,
+   "bookId": "mtk35tiq9rcvg",
+   "title": "Florida Girls",
+   "format": "Amazon",
+   "qty": 7,
+   "price": 19.99,
+   "take": 19.99,
+   "cost": 6.97,
+   "channel": "count",
+   "eventId": null,
+   "shopId": null
+  },
+  {
+   "id": "768d6b30amg2v7",
+   "ts": 1797285309239,
+   "bookId": "mv74lfv75xsdi",
+   "title": "Florida Girls",
+   "format": "Amazon damaged",
+   "qty": 4,
+   "price": 10,
+   "take": 10,
+   "cost": 6.97,
+   "channel": "count",
+   "eventId": null,
+   "shopId": null
+  },
+  {
+   "id": "768d6b30fa9el8",
+   "ts": 1797285309240,
+   "bookId": "mrgvgf9lmdotx",
+   "title": "Florida Girls",
+   "format": "Special edition",
+   "qty": 1,
+   "price": 10,
+   "take": 10,
+   "cost": 0,
+   "channel": "count",
+   "eventId": null,
+   "shopId": null
+  },
+  {
+   "id": "768d6b30asr2o9",
+   "ts": 1797285309241,
+   "bookId": "mref4yysfr9zy1",
+   "title": "Blissful Thinking",
+   "format": "Paperback",
+   "qty": 3,
+   "price": 15,
+   "take": 15,
+   "cost": 0,
+   "channel": "count",
+   "eventId": null,
+   "shopId": null
+  },
+  {
+   "id": "768d6b30stjl810",
+   "ts": 1797285309242,
+   "bookId": "mref4yyshpz490",
+   "title": "American Lady Creature",
+   "format": "Paperback",
+   "qty": 1,
+   "price": 15,
+   "take": 15,
+   "cost": 0,
+   "channel": "count",
+   "eventId": null,
+   "shopId": null
+  },
+  {
+   "id": "768d6b30vjs0q11",
+   "ts": 1797285309243,
+   "bookId": "mtk35tiq9rcvg",
+   "title": "Florida Girls",
+   "format": "Amazon",
+   "qty": 1,
+   "price": 19.99,
+   "take": 11.994,
+   "cost": 6.97,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  },
+  {
+   "id": "768d6b30yxe3f12",
+   "ts": 1797285309244,
+   "bookId": "mtk35tiq9rcvg",
+   "title": "Florida Girls",
+   "format": "Amazon",
+   "qty": 7,
+   "price": 19.99,
+   "take": 11.994,
+   "cost": 6.97,
+   "channel": "consign",
+   "eventId": null,
+   "shopId": "mrgvath3tuvfw"
+  }
+ ],
+ "giveaways": [
+  {
+   "id": "mruyu8mnxy4ea",
+   "ts": 1784657236271,
+   "bookId": "mref11x0e0xot6",
+   "title": "The Critic",
+   "format": "IngramSpark",
+   "qty": 1,
+   "cost": 7.609999999999999,
+   "note": "Media copy, Pittsburgh city paper",
+   "eventId": null
+  },
+  {
+   "id": "msf2a0dnfhjcg",
+   "ts": 1785872334443,
+   "bookId": "mref11x04qvvv2",
+   "title": "Florida Girls",
+   "format": "IngramSpark",
+   "qty": 6,
+   "cost": 12.67,
+   "note": "Exchange with Tombolo for VG",
+   "eventId": null
+  },
+  {
+   "id": "msf2nm0r4czr5",
+   "ts": 1785872969019,
+   "bookId": "mref4yysfr9zy1",
+   "title": "Blissful Thinking",
+   "format": "Paperback",
+   "qty": 1,
+   "cost": 0,
+   "note": "Velvet Mat Crystal",
+   "eventId": null
+  },
+  {
+   "id": "hype768d6b30901990",
+   "ts": 1783915200000,
+   "bookId": "mref11x0e0xot6",
+   "title": "The Critic",
+   "format": "IngramSpark",
+   "qty": 12,
+   "cost": 7.6,
+   "note": "Hype team (about 12)",
+   "eventId": null
+  }
+ ],
+ "books": [
+  {
+   "id": "mref4yyshpz490",
+   "title": "American Lady Creature",
+   "format": "Paperback",
+   "copies": 8,
+   "wholesale": 0,
+   "taxship": 0,
+   "retail": 15,
+   "up": 1797285309232
+  },
+  {
+   "id": "mref4yysfr9zy1",
+   "title": "Blissful Thinking",
+   "format": "Paperback",
+   "copies": 3,
+   "wholesale": 0,
+   "taxship": 0,
+   "retail": 15,
+   "up": 1797285309232
+  },
+  {
+   "id": "mref11x04qvvv2",
+   "title": "Florida Girls",
+   "format": "IngramSpark",
+   "copies": 0,
+   "wholesale": 7.37,
+   "taxship": 5.3,
+   "retail": 20,
+   "up": 1797285309232
+  },
+  {
+   "id": "mref11x03vdec3",
+   "title": "Vegas Girls",
+   "format": "IngramSpark",
+   "copies": 11,
+   "wholesale": 6.7,
+   "taxship": 5.97,
+   "retail": 20,
+   "up": 1797285309232
+  },
+  {
+   "id": "mref11x0v67g14",
+   "title": "Havana Girls",
+   "format": "IngramSpark",
+   "copies": 2,
+   "wholesale": 6.82,
+   "taxship": 5.85,
+   "retail": 20,
+   "up": 1797285309232
+  },
+  {
+   "id": "mref11x0e0xot6",
+   "title": "The Critic",
+   "format": "IngramSpark",
+   "copies": 0,
+   "wholesale": 6.38,
+   "taxship": 1.22,
+   "retail": 17.99,
+   "up": 1797285309232
+  },
+  {
+   "id": "mrfq23oa1dqhu",
+   "title": "Blissful Thinking",
+   "format": "Hardcover",
+   "copies": 9,
+   "wholesale": 0,
+   "taxship": 0,
+   "retail": 25,
+   "up": 1797285309232
+  },
+  {
+   "id": "mrgvgf9lmdotx",
+   "title": "Florida Girls",
+   "format": "Special edition",
+   "copies": 0,
+   "wholesale": 0,
+   "taxship": 0,
+   "retail": 10,
+   "up": 1797285309232
+  },
+  {
+   "id": "mtk35tiq9rcvg",
+   "title": "Florida Girls",
+   "format": "Amazon",
+   "copies": 0,
+   "wholesale": 5.92,
+   "taxship": 1.05,
+   "retail": 19.99,
+   "up": 1797390700650,
+   "isbn": "9798985815245"
+  },
+  {
+   "id": "mv74i3bwh7bz0",
+   "title": "The Critic",
+   "format": "Amazon",
+   "copies": 0,
+   "wholesale": 5.13,
+   "taxship": 1.05,
+   "retail": 17.99,
+   "up": 1797285309232
+  },
+  {
+   "id": "mv74jizprhuq4",
+   "title": "Havana Girls",
+   "format": "Amazon",
+   "copies": 4,
+   "wholesale": 5.49,
+   "taxship": 1.05,
+   "retail": 20,
+   "up": 1797285309232
+  },
+  {
+   "id": "mv74lfv75xsdi",
+   "title": "Florida Girls",
+   "format": "Amazon damaged",
+   "copies": 0,
+   "wholesale": 5.92,
+   "taxship": 1.05,
+   "retail": 10,
+   "up": 1797285309232
+  },
+  {
+   "id": "mxat83zwxf92l",
+   "title": "NETC",
+   "format": "Paperback",
+   "copies": 11,
+   "wholesale": 0,
+   "taxship": 0,
+   "retail": 17.99,
+   "isbn": "9798992250749",
+   "up": 1797390626254
+  },
+  {
+   "id": "lp768d6b308v1vm0",
+   "title": "The Critic",
+   "format": "Large print",
+   "copies": 2,
+   "wholesale": 6.83,
+   "taxship": 1.67,
+   "retail": 17.99,
+   "up": 1797390583182
+  }
+ ],
+ "events": [
+  {
+   "id": "mrewvvhnngbka",
+   "name": "THE BOOK LOUNGE",
+   "date": "2026-07-13",
+   "up": 1783686494507
+  },
+  {
+   "id": "mrkykga4jpby7",
+   "name": "BOOK+BOTTLE CRITIC LAUNCH",
+   "date": "2026-07-13",
+   "up": 1784052117868
+  },
+  {
+   "id": "mtk38h2ejeseo",
+   "name": "Novel in the Hood | CRIME PANEL",
+   "date": "2026-10-03",
+   "up": 1788353055590
+  },
+  {
+   "id": "mtk3a0q95d3ng",
+   "name": "Gilded Page | GROUP SIGNING",
+   "date": "2026-11-14",
+   "up": 1788353127729
+  },
+  {
+   "id": "mv74o9lx992z1",
+   "name": "TARPON SPRINGS GRP SIGNIN",
+   "date": "2026-11-14",
+   "up": 1791922976421
+  },
+  {
+   "id": "mxat7edjnfeh4",
+   "name": "BAY BOUND BOOKS",
+   "date": "2026-12-05",
+   "up": 1796500158449,
+   "pack": {
+    "tally": {
+     "mtk35tiq9rcvg": 15
+    },
+    "ts": 1796500158449,
+    "saleIds": [],
+    "giveIds": []
+   },
+   "left": null
+  }
+ ],
+ "shops": [
+  {
+   "id": "mrgvath3tuvfw",
+   "name": "PAGES & PERKS",
+   "cut": 40,
+   "up": 1783804764855
+  },
+  {
+   "id": "mrgxci9jmle94",
+   "name": "GILDED PAGE",
+   "cut": 40,
+   "up": 1783808202871
+  },
+  {
+   "id": "mrgxcy1v85s8y",
+   "name": "TOMBOLO BOOKS",
+   "cut": 40,
+   "up": 1783808223331
+  },
+  {
+   "id": "mrgxe7dmypdqg",
+   "name": "THE BOOK LOUNGE",
+   "cut": 40,
+   "up": 1783808282074
+  },
+  {
+   "id": "mrl879kywcboe",
+   "name": "BOOK+BOTTLE",
+   "cut": 40,
+   "up": 1784068298818
+  },
+  {
+   "id": "musmhvockkai4",
+   "name": "Novel in the Neighborhood",
+   "cut": 40,
+   "up": 1791045918876
+  },
+  {
+   "id": "mw11lyfp7kbqf",
+   "name": "STAY GOLD BOOKS",
+   "cut": 40,
+   "up": 1793731815062
+  }
+ ],
+ "invoices": [],
+ "profile": {
+  "name": "L.L. Kirchner",
+  "addr": "",
+  "email": "",
+  "pay": "",
+  "up": 0
+ },
+ "placements": [
+  {
+   "shopId": "mreflng72ok1l",
+   "bookId": "mref11x0e0xot6",
+   "qty": 0,
+   "up": 1783657545767
+  },
+  {
+   "shopId": "mreflng72ok1l",
+   "bookId": "mref11x04qvvv2",
+   "qty": 0,
+   "up": 1783796792591
+  },
+  {
+   "shopId": "mreflng72ok1l",
+   "bookId": "mref11x0v67g14",
+   "qty": 0,
+   "up": 1783796792591
+  },
+  {
+   "shopId": "mrgqkic4943fy",
+   "bookId": "mrfq23oa1dqhu",
+   "qty": 0,
+   "up": 1783803806530
+  },
+  {
+   "shopId": "mrgvath3tuvfw",
+   "bookId": "mref11x0v67g14",
+   "qty": 1,
+   "up": 1788349273898
+  },
+  {
+   "shopId": "mrgvath3tuvfw",
+   "bookId": "mref11x03vdec3",
+   "qty": 3,
+   "up": 1788349321213
+  },
+  {
+   "shopId": "mrgvath3tuvfw",
+   "bookId": "mref11x0e0xot6",
+   "qty": 1,
+   "up": 1788349296279
+  },
+  {
+   "shopId": "mrgvath3tuvfw",
+   "bookId": "mrgvgf9lmdotx",
+   "qty": 0,
+   "up": 1783805332055
+  },
+  {
+   "shopId": "mrgvath3tuvfw",
+   "bookId": "mref11x04qvvv2",
+   "qty": 0,
+   "up": 1794241976642
+  },
+  {
+   "shopId": "mrgxdd2hi2lfv",
+   "bookId": "mref11x0e0xot6",
+   "qty": 0,
+   "up": 1784049231201
+  },
+  {
+   "shopId": "mrgvath3tuvfw",
+   "bookId": "mref4yysfr9zy1",
+   "qty": 2,
+   "up": 1785872520733
+  },
+  {
+   "shopId": "mrgvath3tuvfw",
+   "bookId": "mtk35tiq9rcvg",
+   "qty": 6,
+   "up": 1797390566112
+  },
+  {
+   "shopId": "musmhvockkai4",
+   "bookId": "mtk35tiq9rcvg",
+   "qty": 0,
+   "up": 1791046090709
+  },
+  {
+   "shopId": "musmhvockkai4",
+   "bookId": "mref11x0v67g14",
+   "qty": 0,
+   "up": 1791046109085
+  },
+  {
+   "shopId": "musmhvockkai4",
+   "bookId": "mref11x03vdec3",
+   "qty": 0,
+   "up": 1791046294847
+  },
+  {
+   "shopId": "musmhvockkai4",
+   "bookId": "mref11x0e0xot6",
+   "qty": 0,
+   "up": 1791046336309
+  },
+  {
+   "shopId": "mw11lyfp7kbqf",
+   "bookId": "mref11x0e0xot6",
+   "qty": 2,
+   "up": 1793731844240
+  },
+  {
+   "shopId": "mrgvath3tuvfw",
+   "bookId": "mxat83zwxf92l",
+   "qty": 2,
+   "up": 1797390515763
+  },
+  {
+   "shopId": "mrgvath3tuvfw",
+   "bookId": "lp768d6b308v1vm0",
+   "qty": 1,
+   "up": 1797390583182
+  },
+  {
+   "shopId": "mrgxe7dmypdqg",
+   "bookId": "mxat83zwxf92l",
+   "qty": 1,
+   "up": 1797390626254
+  },
+  {
+   "shopId": "mrgxe7dmypdqg",
+   "bookId": "mtk35tiq9rcvg",
+   "qty": 2,
+   "up": 1797390700650
+  }
+ ],
+ "losses": [],
+ "yearEnd": {
+  "2026": {
+   "ts": 1797285309232,
+   "qty": {
+    "mref4yyshpz490": 8,
+    "mref4yysfr9zy1": 3,
+    "mref11x04qvvv2": 0,
+    "mref11x03vdec3": 11,
+    "mref11x0v67g14": 2,
+    "mref11x0e0xot6": 0,
+    "mrfq23oa1dqhu": 9,
+    "mrgvgf9lmdotx": 0,
+    "mtk35tiq9rcvg": 8,
+    "mv74i3bwh7bz0": 0,
+    "mv74jizprhuq4": 4,
+    "mv74lfv75xsdi": 0,
+    "mxat83zwxf92l": 14,
+    "lp768d6b308v1vm0": 3
+   }
+  }
+ }
+}
