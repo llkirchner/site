@@ -335,6 +335,26 @@ function seed(){
 }
 
 /* ================= helpers ================= */
+/* series: set on a book (Edit), else guessed from the title */
+function guessSeries(t){
+  t=(t||"").toLowerCase();
+  if(/florida girls|vegas girls|havana girls|queenpin/.test(t)) return "QPC";
+  if(/critic|steel city|professor|curator|netc|now entering the chat/.test(t)) return "SCS";
+  if(/blissful|american lady/.test(t)) return "Memoirs";
+  return "Other";
+}
+function seriesOf(bookId, title){
+  var b=bookById(bookId);
+  if(b && b.series) return b.series;
+  var t=b?b.title:title, other=S.books.filter(function(x){ return x.series && x.title.trim().toLowerCase()===(t||"").trim().toLowerCase(); })[0];
+  return other ? other.series : guessSeries(t);
+}
+function seriesList(){
+  var seen={}, out=["QPC","SCS","Memoirs"];
+  out.forEach(function(s){ seen[s]=1; });
+  S.books.forEach(function(b){ if(b.series && !seen[b.series]){ seen[b.series]=1; out.push(b.series); } });
+  return out;
+}
 /* newest published first; titles not on this list go to the top */
 var PUB_ORDER=["now entering the chat|netc","critic","havana","vegas","florida","blissful","american lady|halc"];
 function pubRank(t){
@@ -430,7 +450,9 @@ function rBooks(){
     +'<button class="mini" onclick="startScan(\'receive\')">📷 Scan a shipment</button></div>';
   order.forEach(function(k){
     var rows=groups[k], title=rows[0].title;
-    h+='<div class="card"><h2 style="margin:0 0 6px;font-size:19px;">'+esc(title)+'</h2>';
+    var tq=rows.reduce(function(t,b){ return t+num(b.copies); },0), tv=rows.reduce(function(t,b){ return t+num(b.copies)*bookCost(b); },0);
+    h+='<div class="card"><h2 style="margin:0 0 6px;font-size:19px;display:flex;align-items:baseline;gap:8px;"><span class="grow">'+esc(title)+'</span>'
+      +'<span class="tiny" style="font-weight:600;">QTY '+tq+' · '+fmt(tv)+' at cost</span></h2>';
     rows.forEach(function(b){
       var c=num(b.copies), cls=c===0?"b-out":(c<=2?"b-low":"b-ok");
       var atShops=S.placements.filter(function(p){ return p.bookId===b.id; }).reduce(function(s,p){ return s+p.qty; },0);
@@ -468,13 +490,16 @@ function bookForm(mode, id){
     wholesale: (mode==="edit"||mode==="copies") && b ? b.wholesale : "",
     taxship: (mode==="edit"||mode==="copies") && b ? b.taxship : "",
     retail: (mode==="edit"||mode==="copies") && b ? b.retail : "",
-    isbn: (mode==="edit"||mode==="copies") && b ? (b.isbn||"") : ""
+    isbn: (mode==="edit"||mode==="copies") && b ? (b.isbn||"") : "",
+    series: b ? seriesOf(b.id) : ""
   };
   var opts=FORMATS.map(function(f){ return '<option'+(f===pre.format?' selected':'')+'>'+f+'</option>'; }).join("");
   var h='<h2>'+title+'</h2>';
   if(mode==="copies") h+='<div class="sub">'+esc(b.title)+' — '+esc(b.format)+'. Update the count (and costs if this batch cost you something different).</div>';
   h+='<label>Title</label><input id="f-title" value="'+esc(pre.title)+'" '+(mode==="format"||mode==="copies"||mode==="edit"?'':'placeholder="Book title"')+'>'
    +'<label>Format</label><select id="f-format">'+opts+'</select>'
+   +'<label>Series</label><input id="f-series" list="seriesOpts" value="'+esc(pre.series==="Other"?"":pre.series)+'" placeholder="QPC, SCS, Florida Coven… (blank = standalone)">'
+   +'<datalist id="seriesOpts">'+seriesList().map(function(s){ return '<option value="'+esc(s)+'">'; }).join("")+'</datalist>'
    +'<label>Copies on hand</label><input id="f-copies" type="number" inputmode="numeric" min="0" step="1" value="'+esc(pre.copies)+'" placeholder="0">'
    +'<label>Wholesale (per book)</label><input id="f-ws" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(pre.wholesale)+'" placeholder="0.00 — what each copy cost you">'
    +'<label>Tax + shipping (per book)</label><input id="f-ts" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(pre.taxship)+'" placeholder="0.00">'
@@ -525,12 +550,16 @@ function saveBook(mode, id){
     var dup=S.books.some(function(o){ return o.id!==id && o.title.trim().toLowerCase()===t.toLowerCase() && o.format===f; });
     if(dup){ alert("You already have "+t+" in "+f+". Edit that one instead."); return; }
     b.title=t; b.format=f; b.copies=copies; b.wholesale=ws; b.taxship=ts; b.retail=r; b.isbn=isbn; b.up=Date.now();
+    var ser=$("f-series").value.trim()||"Other";
+    S.books.forEach(function(o){ if(o.title.trim().toLowerCase()===t.toLowerCase()){ o.series=ser; o.up=Date.now(); } });
     /* past sales/giveaways logged with no cost get this cost */
     S.sales.concat(S.giveaways).forEach(function(s){ if(s.bookId===id && !num(s.cost)) s.cost=ws+ts; });
   } else {
     var dup2=S.books.some(function(o){ return o.title.trim().toLowerCase()===t.toLowerCase() && o.format===f; });
     if(dup2){ alert("You already have "+t+" in "+f+". Use Edit or Add copies on that row."); return; }
-    S.books.push({id:uid(), title:t, format:f, copies:copies, wholesale:ws, taxship:ts, retail:r, isbn:isbn, up:Date.now()});
+    var ser2=$("f-series").value.trim()||"Other";
+    S.books.push({id:uid(), title:t, format:f, copies:copies, wholesale:ws, taxship:ts, retail:r, isbn:isbn, series:ser2, up:Date.now()});
+    S.books.forEach(function(o){ if(o.title.trim().toLowerCase()===t.toLowerCase()) o.series=ser2; });
   }
   save(); dismissSheet(); render();
 }
@@ -632,7 +661,7 @@ function qtySheetSave(mode){
 
 /* ================= EVENTS view ================= */
 function evCheckLine(ev, rev){
-  if(ev.collected===undefined || ev.collected===null || ev.collected==="") return '<div class="tiny">collected: not entered</div>';
+  if(ev.collected===undefined || ev.collected===null || ev.collected==="") return '';
   var d=round2(num(ev.collected)-rev);
   if(Math.abs(d)<0.005) return '<div class="tiny" style="color:var(--green)">collected '+fmt(ev.collected)+' ✓</div>';
   return '<div class="tiny" style="color:var(--red)">collected '+fmt(ev.collected)+' · '+(d<0?'short '+fmt(-d):'over '+fmt(d))+' ⚠</div>';
@@ -680,8 +709,14 @@ function evMoney(ev){
   var n=ss.reduce(function(t,x){ return t+x.qty; },0);
   var take=ss.reduce(function(t,x){ return t+x.qty*x.take; },0);
   var cogs=ss.reduce(function(t,x){ return t+x.qty*x.cost; },0);
-  var en=Math.round(num(ev.estQty)), er=num(ev.estRev);
-  return {n:n+en, take:take+er, cogs:cogs, fee:num(ev.fee), net:take+er-cogs-num(ev.fee), est:(en||er)?true:false, en:en, er:er};
+  var en=Math.round(num(ev.estQty)), er=num(ev.estRev), ec=0;
+  if(en||er){
+    var q=0,pr=0,co=0; S.sales.forEach(function(s){ q+=s.qty; pr+=s.qty*s.take; co+=s.qty*s.cost; });
+    var avgP=q?pr/q:0, avgC=q?co/q:0, ratio=pr?co/pr:0;
+    if(!er && en) er=round2(en*avgP);
+    ec = en ? round2(en*avgC) : round2(er*ratio);
+  }
+  return {n:n+en, take:take+er, cogs:cogs+ec, fee:num(ev.fee), net:take+er-cogs-ec-num(ev.fee), est:(en||er)?true:false, en:en, er:er, ec:ec};
 }
 function evEditForm(id){
   var ev=evById(id);
@@ -723,7 +758,7 @@ function rEventDetail(){
   var em=evMoney(ev);
   h+='<div class="card" style="margin:0 0 12px;"><b>Was it worth it?</b>'
     +'<div class="row" style="margin-top:6px;"><span class="sub grow">You took in</span><b>'+fmt(em.take)+'</b></div>'
-    +(em.est?'<div class="tiny">includes '+(em.en?em.en+' copies':'')+(em.en&&em.er?', ':'')+(em.er?fmt(em.er):'')+' not itemized</div>':'')
+    +(em.est?'<div class="tiny">includes '+(em.en?em.en+' copies, ':'')+fmt(em.er)+' not itemized (estimated from your average sale; book cost estimated at '+fmt(em.ec)+')</div>':'')
     +'<div class="row"><span class="sub grow">Book costs</span><b>−'+fmt(em.cogs)+'</b></div>'
     +'<div class="row"><span class="sub grow">Table fee</span><b>−'+fmt(em.fee)+'</b></div>'
     +'<div class="row" style="margin-top:4px;"><span class="grow"><b>Net</b></span><b style="color:'+(em.net>=0?'var(--green)':'var(--red)')+'">'+fmt(em.net)+'</b></div>'
@@ -986,38 +1021,28 @@ function rConsign(){
     var take=sales.reduce(function(s,x){ return s+x.qty*x.take; },0);
     h+='<div class="card"><div class="row"><div class="grow"><b class="serif" style="font-size:18px;">'+esc(sh.name)+'</b>'
       +'<div class="sub">store keeps '+num(sh.cut)+'%</div></div>'
+      +'<div class="right" style="margin-right:10px;"><b style="font-size:22px;color:var(--gold)">'+sold+'</b><div class="tiny">sold here</div>'
+      +(function(){ var by={}, order=[]; sales.forEach(function(s){ var k=seriesOf(s.bookId,s.title); if(!by[k]){ by[k]=0; order.push(k); } by[k]+=s.qty; });
+          order.sort(function(a,b){ return by[b]-by[a]; });
+          return order.length ? '<div class="tiny">'+order.map(function(k){ return esc(k)+' '+by[k]; }).join(' · ')+'</div>' : ''; })()
+      +'</div>'
       +'<button class="mini" onclick="shopForm(\''+sh.id+'\')">Edit</button></div>';
     if(placed.length){
       placed.forEach(function(p){
         var b=bookById(p.bookId);
         if(!b) return;
         h+='<div class="saleline"><div class="grow">'+esc(b.title)+' <span class="tiny">'+esc(shortFmt(b.format))+'</span></div>'
-          +'<div class="right"><b>\ud83d\udddd\ufe0f '+p.qty+' there</b><div class="tiny">expect '+fmt(p.qty*shopTake(sh,b))+'</div></div></div>';
+          +'<div class="right"><b>\ud83d\udddd\ufe0f '+p.qty+' there</b><div class="tiny">expect '+fmt(p.qty*shopTake(sh,b))+'</div>'
+          +'</div></div>';
       });
     } else {
       h+='<div class="tiny" style="padding:8px 0;">No copies at this shop right now.</div>';
     }
-    if(sales.length){
-      h+='<details style="margin-top:8px;"><summary class="tiny" style="cursor:pointer;">Fix a logged sale ('+sales.length+')</summary>';
-      sales.slice().reverse().forEach(function(s){
-        h+='<div class="saleline"><div class="grow">'+esc(s.title)+' <span class="tiny">'+esc(shortFmt(s.format))+'</span>'
-          +'<div class="tiny">'+(s.channel==="outright"?'bought outright · ':'')+s.qty+' \u00d7 '+fmt(s.price)+' \u00b7 your take '+fmt(s.qty*s.take)+'</div></div>'
-          +'<button class="x" onclick="removeShopSale(\''+s.id+'\')">\u2715</button></div>';
-      });
-      h+='</details>';
-    }
-    var losses=S.losses.filter(function(l){ return l.shopId===sh.id; });
-    if(losses.length){
-      h+='<div class="secthead serif" style="margin-top:10px;">Losses</div>';
-      losses.slice().reverse().forEach(function(l){
-        h+='<div class="saleline"><div class="grow">'+esc(l.title)+' <span class="tiny">'+esc(shortFmt(l.format))+'</span>'
-          +'<div class="tiny">'+l.qty+' lost · '+new Date(l.ts).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"})+'</div></div>'
-          +'<button class="x" onclick="removeLoss(\''+l.id+'\')">\u2715</button></div>';
-      });
-    }
+    var lostN=S.losses.filter(function(l){ return l.shopId===sh.id; }).reduce(function(t,l){ return t+l.qty; },0);
     var expect=placed.reduce(function(s,p){ var b=bookById(p.bookId); return s+(b?p.qty*shopTake(sh,b):0); },0);
-    h+='<div class="calc" style="margin:8px 0;">Still there: <b>'+atShop+'</b> · you can expect <b style="color:var(--gold)">'+fmt(expect)+'</b></div>'
-      +'<div class="sub" style="margin:8px 0;">Sold here: <b>'+sold+'</b> · your take: <b style="color:var(--gold)">'+fmt(take)+'</b></div>'
+    h+='<div class="calc" style="margin:8px 0;">In stock there: <b>'+atShop+'</b> · you can expect <b style="color:var(--gold)">'+fmt(expect)+'</b>'
+      +'<br>Sold there: <b>'+sold+'</b> · paid to you: <b style="color:var(--gold)">'+fmt(take)+'</b>'
+      +(lostN?'<br>Lost: <b>'+lostN+'</b>':'')+'</div>'
       +'<div class="row">'
       +'<button class="mini grow" onclick="placeForm(\''+sh.id+'\')">Send copies</button>'
       +'<button class="mini grow" onclick="consignSaleForm(\''+sh.id+'\')">Paid / sold</button>'
@@ -1235,11 +1260,12 @@ function stat(n,l){ return '<div class="stat"><div class="n">'+n+'</div><div cla
   var snap = LEDGER_YEAR===cy ? null : (S.yearEnd[LEDGER_YEAR]||null);
   var ye = S.yearEnd[LEDGER_YEAR];
   var rowsB={}, orderB=[];
-  var tkey=function(t){ return (t||"").trim().toLowerCase(); }, titleOf={}, idsOf={};
-  S.books.forEach(function(b){ var k=tkey(b.title); titleOf[b.id]=k; if(!rowsB[k]){ rowsB[k]={t:b.title, f:"", sold:0, live:true}; orderB.push(k); idsOf[k]=[]; } idsOf[k].push(b.id); });
+  var ed=function(f){ return f==="Large print"?"Lg print":(f==="Hardcover"?"Hardcover":""); };
+  var tkey=function(t,f){ return (t||"").trim().toLowerCase()+"|"+ed(f); }, titleOf={}, idsOf={};
+  S.books.forEach(function(b){ var k=tkey(b.title,b.format); titleOf[b.id]=k; if(!rowsB[k]){ rowsB[k]={t:b.title, f:ed(b.format), sold:0, live:true}; orderB.push(k); idsOf[k]=[]; } idsOf[k].push(b.id); });
   YS.forEach(function(s){
-    var k=titleOf[s.bookId]||tkey(s.title);
-    if(!rowsB[k]){ rowsB[k]={t:s.title, f:"", sold:0, live:false}; orderB.push(k); idsOf[k]=[]; }
+    var k=titleOf[s.bookId]||tkey(s.title,s.format);
+    if(!rowsB[k]){ rowsB[k]={t:s.title, f:ed(s.format), sold:0, live:false}; orderB.push(k); idsOf[k]=[]; }
     rowsB[k].sold+=s.qty;
   });
   orderB.sort(function(a,b){ return pubCmp(rowsB[a].t,rowsB[a].f,rowsB[b].t,rowsB[b].f); });
@@ -1251,7 +1277,7 @@ function stat(n,l){ return '<div class="stat"><div class="n">'+n+'</div><div cla
     else q = snap ? (idsOf[id]||[]).reduce(function(t,bid){ return t+num(snap.qty[bid]); },0) : "—";
     if(typeof q==="number") totQ+=q; totS+=r.sold;
     if(!r.sold && (q===0||q==="—") && !r.live) return;
-    h+='<tr><td>'+esc(r.t)+'</td><td class="r">'+q+'</td><td class="r"><b>'+r.sold+'</b></td></tr>';
+    h+='<tr><td>'+esc(r.t)+(r.f?' <span class="tiny">'+r.f+'</span>':'')+'</td><td class="r">'+q+'</td><td class="r"><b>'+r.sold+'</b></td></tr>';
   });
   h+='<tr><td><b>Total</b></td><td class="r"><b>'+(qKnown?totQ:"—")+'</b></td><td class="r"><b>'+totS+'</b></td></tr></table>';
   h+='<div class="tiny" style="margin:6px 0 14px;">'
@@ -1260,10 +1286,13 @@ function stat(n,l){ return '<div class="stat"><div class="n">'+n+'</div><div cla
     +' Total sold = events + shops + sales from counts'+(S.invoices.length?' + invoices':'')+'.</div>';
   h+='<div class="grid2">'
     +stat(sold,"copies sold")+stat(fmt(rev),"revenue (your take)")
-    +stat('<span style="color:'+(profit>=0?'var(--green)':'var(--red)')+'">'+fmt(profit)+'</span>',"profit")+stat(fmt(cogs),"cost of goods sold")
+    +stat('<span style="color:'+(profit>=0?'var(--green)':'var(--red)')+'">'+fmt(profit)+'</span>',"profit on books sold")+stat(fmt(cogs),"cost of goods sold")
     +stat(inStock,"copies in stock")+stat(fmt(stockVal),"stock value (at cost)")
     +statLink(atShops,"at consignment shops ›","consign")+stat(given+' / '+fmt(promo),"given away / promo cost")
     +stat(lost,"lost (shops + counts)")
+    +(function(){ var fees=S.events.filter(function(e){ return (e.date||"").slice(0,4)===String(LEDGER_YEAR); }).reduce(function(t,e){ return t+num(e.fee); },0);
+       var net=profit-promo-fees;
+       return stat(fmt(fees),"event fees")+stat('<span style="color:'+(net>=0?'var(--green)':'var(--red)')+'">'+fmt(net)+'</span>',"net after giveaways + event fees"); })()
     +statLink(fmt(S.placements.reduce(function(s,p){ var b=bookById(p.bookId); return s+(b&&p.qty>0?p.qty*shopTake(shopById(p.shopId),b):0); },0)),"expected from shops ›","consign")
     +'</div>';
 
@@ -1291,9 +1320,7 @@ function stat(n,l){ return '<div class="stat"><div class="n">'+n+'</div><div cla
   S.events.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); }).forEach(function(ev){
     var ss=YS.filter(function(s){ return s.eventId===ev.id; });
     if(!ss.length && (ev.date||"").slice(0,4)!==String(LEDGER_YEAR)) return;
-    var n=ss.reduce(function(s,x){ return s+x.qty; },0)+Math.round(num(ev.estQty));
-    var r=ss.reduce(function(s,x){ return s+x.qty*x.take; },0)+num(ev.estRev);
-    var c=ss.reduce(function(s,x){ return s+x.qty*x.cost; },0);
+    var em2=evMoney(ev), n=em2.n, r=em2.take, c=em2.cogs;
     var rv2=ss.reduce(function(s,x){ return s+x.qty*x.price; },0);
     evRows+='<tr><td>'+esc(ev.name)+'<div class="tiny">'+fmtDate(ev.date)+'</div>'+evCheckLine(ev,rv2)+'</td><td class="r">'+n+'</td><td class="r">'+fmt(r)+'</td><td class="r">'+(ev.fee?'−'+fmt(ev.fee):'—')+'</td><td class="r" style="color:'+(r-c-num(ev.fee)>=0?'var(--green)':'var(--red)')+'"><b>'+fmt(r-c-num(ev.fee))+'</b></td></tr>';
   });
@@ -1329,6 +1356,24 @@ function stat(n,l){ return '<div class="stat"><div class="n">'+n+'</div><div cla
         +'<button class="x" onclick="removeLoss(\''+l.id+'\')">✕</button></div>';
     });
   }
+
+  var stH="";
+  S.shops.forEach(function(sh){
+    var ss=YS.filter(function(s){ return s.shopId===sh.id; }), ll=S.losses.filter(function(l){ return l.shopId===sh.id && inYear(l.ts); });
+    if(!ss.length && !ll.length) return;
+    stH+='<details style="margin:6px 0;"><summary style="cursor:pointer;"><b>'+esc(sh.name)+'</b> <span class="tiny">'+ss.length+' sale line'+(ss.length===1?'':'s')+(ll.length?', '+ll.length+' loss'+(ll.length===1?'':'es'):'')+'</span></summary>';
+    ss.slice().reverse().forEach(function(s){
+      stH+='<div class="saleline"><div class="grow">'+esc(s.title)+' <span class="tiny">'+esc(shortFmt(s.format))+'</span>'
+        +'<div class="tiny">'+new Date(s.ts).toLocaleDateString([], {month:"short",day:"numeric"})+' · '+(s.channel==="outright"?'bought outright · ':'')+s.qty+' × '+fmt(s.price)+' · paid to you '+fmt(s.qty*s.take)+'</div></div>'
+        +'<button class="x" onclick="removeShopSale(\''+s.id+'\')">✕</button></div>';
+    });
+    ll.slice().reverse().forEach(function(l){
+      stH+='<div class="saleline"><div class="grow">'+esc(l.title)+' <span class="tiny">'+esc(shortFmt(l.format))+'</span><div class="tiny">'+l.qty+' lost</div></div>'
+        +'<button class="x" onclick="removeLoss(\''+l.id+'\')">✕</button></div>';
+    });
+    stH+='</details>';
+  });
+  if(stH) h+='<div class="secthead serif">Store sales, line by line</div><div class="tiny" style="margin-bottom:4px;">Tap a store to see each sale. ✕ removes one logged by mistake.</div>'+stH;
 
   /* data tools */
   h+='<div class="secthead serif">Your data</div>'
