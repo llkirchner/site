@@ -786,6 +786,11 @@ function rEventDetail(){
     +'<div class="row"><span class="sub grow">Table fee</span><b>−'+fmt(em.fee)+'</b></div>'
     +'<div class="row" style="margin-top:4px;"><span class="grow"><b>Net</b></span><b style="color:'+(em.net>=0?'var(--green)':'var(--red)')+'">'+fmt(em.net)+'</b></div>'
     +(ev.note?'<div class="tiny" style="margin-top:6px;">'+esc(ev.note)+'</div>':'')+'</div>';
+  var viaStore=sales.filter(function(s){ return s.channel==="consign"; });
+  if(viaStore.length && !ev.close){
+    var stn=S.shops.filter(function(x){ return x.id===viaStore[0].shopId; })[0];
+    h+='<div class="card" style="margin:0 0 12px;"><b>Sold through '+esc(stn?stn.name:'the store')+'</b><div class="tiny" style="margin-top:4px;">The store rang up these sales. Log more on the Consign page with <b>Paid / sold</b> and pick this event.</div></div>';
+  } else {
   h+='<div class="card" style="margin:0 0 12px;">';
   if(!ev.close){
     h+='<b>After the event</b><div class="tiny" style="margin:4px 0 10px;">Book Box assumes you took all your stock. Type what came home, and it works out what sold.</div>'
@@ -805,12 +810,13 @@ function rEventDetail(){
     +'<div class="row" style="margin-top:6px;"><span class="sub grow">Collected (card + cash)</span>'
     +'<input id="ev-col" type="number" inputmode="decimal" min="0" step="0.01" value="'+(ev.collected===undefined||ev.collected===null?'':num(ev.collected).toFixed(2))+'" placeholder="0.00" onchange="saveCollected(\''+ev.id+'\')" style="width:110px;flex:none;"></div>'
     +'<div style="margin-top:6px;text-align:right;">'+evCheckLine(ev,rev)+'</div></div>';
+  }
   h+='<button class="ghost" style="margin-top:4px;" onclick="giveForm(\''+ev.id+'\')">🎁 Record a free giveaway</button>';
   if(sales.length){
     h+='<div class="secthead serif">Sales at this event</div>';
     sales.forEach(function(s){
       h+='<div class="saleline"><div class="grow">'+esc(s.title)+' <span class="tiny">'+esc(shortFmt(s.format))+'</span>'
-        +'<div class="tiny">'+(s.channel==="outright"?'bought outright by the store · ':'')+s.qty+' × '+fmt(s.price)+'</div></div>'
+        +'<div class="tiny">'+(s.channel==="outright"?'bought outright by the store · ':(s.channel==="consign"?'sold through the store, you get '+fmt(s.take)+' each · ':''))+s.qty+' × '+fmt(s.price)+'</div></div>'
         +'<b>'+fmt(s.qty*s.price)+'</b>'
         +'<button class="x" onclick="removeSale(\''+s.id+'\')">✕</button></div>';
     });
@@ -1157,6 +1163,9 @@ function consignSaleForm(shopId){
     +'<label>Copies sold</label><input id="c-qty" type="number" inputmode="numeric" min="1" step="1" value="1" oninput="cCalc(\''+shopId+'\')">'
     +'<label>Price per copy</label><input id="c-price" type="number" inputmode="decimal" min="0" step="0.01" oninput="cCalc(\''+shopId+'\')">'
     +'<div class="calc" id="c-calc"></div>'
+    +'<label>Sold at an event? (optional)</label><select id="c-ev"><option value="">No, regular store sales</option>'
+    +S.events.slice().sort(function(a,b){ return (b.date||"").localeCompare(a.date||""); }).slice(0,12).map(function(e){ return '<option value="'+e.id+'">'+esc(e.name)+' · '+fmtDate(e.date)+'</option>'; }).join("")+'</select>'
+    +'<div class="tiny">Pick the event and these sales also count on that event’s page.</div>'
     +'<div class="row" style="margin-top:16px;"><button class="mini grow" onclick="dismissSheet()">Cancel</button>'
     +'<button class="bigbtn grow" style="margin:0;" onclick="saveConsignSale(\''+shopId+'\')">Log sale</button></div>');
   var b=bookById($("c-book").value);
@@ -1177,13 +1186,13 @@ function saveConsignSale(shopId){
   var q=Math.max(1,Math.round(num($("c-qty").value))), p=num($("c-price").value);
   var there=placedQty(shopId,b.id);
   if(q>there){ alert("Only "+there+" copies are at this shop."); return; }
-  var s=makeSale(b.id,q,p,"consign",null,shopId);
+  var evId=$("c-ev")?$("c-ev").value:""; var s=makeSale(b.id,q,p,"consign",evId||null,shopId);
   dismissSheet(); render();
   toast("Logged "+q+" sold — your take "+fmt(q*s.take), function(){ removeSale(s.id,true); });
 }
 function returnForm(shopId){
   var opts=shopBookOptions(shopId);
-  if(!opts){ alert("No copies at this shop to return \u2014 sold copies don\u2019t come back. If a sale here was logged by mistake, tap the \u2715 next to it under \u201cSales at this shop\u201d; the copies go back onto the shop\u2019s count and you can return them."); return; }
+  if(!opts){ alert("No copies at this shop to return \u2014 sold copies don\u2019t come back. If a sale here was logged by mistake, go to Ledger \u2192 Store sales, line by line, and tap the \u2715 next to it; the copies go back onto the shop\u2019s count and you can return them."); return; }
   openSheet('<h2>Back in stock</h2><div class="sub">Copies the shop sent back. They go back into your QTY.</div>'
     +'<label>Book</label><select id="r-book">'+opts+'</select>'
     +'<label>Copies coming back</label><input id="r-qty" type="number" inputmode="numeric" min="1" step="1" value="1">'
