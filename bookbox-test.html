@@ -646,6 +646,7 @@ function qtySheetSave(mode){
     yOld=S.yearEnd[y]||null;
     var snap={ts:Date.now(), qty:{}};
     S.books.forEach(function(b){ snap.qty[b.id]=num(b.copies); });
+    snap.shops={}; S.placements.forEach(function(pl){ if(pl.qty>0) snap.shops[pl.bookId]=(snap.shops[pl.bookId]||0)+pl.qty; });
     S.yearEnd[y]=snap;
   }
   if(!n && !ye){ dismissSheet(); return; }
@@ -1269,19 +1270,26 @@ function stat(n,l){ return '<div class="stat"><div class="n">'+n+'</div><div cla
     rowsB[k].sold+=s.qty;
   });
   orderB.sort(function(a,b){ return pubCmp(rowsB[a].t,rowsB[a].f,rowsB[b].t,rowsB[b].f); });
-  var totQ=0, totS=0, qKnown=(LEDGER_YEAR===cy)||!!snap;
-  h+='<table><tr><th>Book</th><th class="r">QTY</th><th class="r">Total sold</th></tr>';
+  var totQ=0, totS=0, totSh=0, qKnown=(LEDGER_YEAR===cy)||!!snap, shKnown=(LEDGER_YEAR===cy)||!!(snap&&snap.shops);
+  var atSh=function(id){
+    var ids=idsOf[id]||[];
+    if(LEDGER_YEAR===cy) return S.placements.reduce(function(t,pl){ return t+(ids.indexOf(pl.bookId)>=0&&pl.qty>0?pl.qty:0); },0);
+    if(snap&&snap.shops) return ids.reduce(function(t,bid){ return t+num(snap.shops[bid]); },0);
+    return "—";
+  };
+  h+='<table><tr><th>Book</th><th class="r">On hand</th><th class="r">Consignment</th><th class="r">Total sold</th></tr>';
   orderB.forEach(function(id){
     var r=rowsB[id], q;
     if(LEDGER_YEAR===cy) q=(idsOf[id]||[]).reduce(function(t,bid){ var b=bookById(bid); return t+(b?num(b.copies):0); },0);
     else q = snap ? (idsOf[id]||[]).reduce(function(t,bid){ return t+num(snap.qty[bid]); },0) : "—";
-    if(typeof q==="number") totQ+=q; totS+=r.sold;
-    if(!r.sold && (q===0||q==="—") && !r.live) return;
-    h+='<tr><td>'+esc(r.t)+(r.f?' <span class="tiny">'+r.f+'</span>':'')+'</td><td class="r">'+q+'</td><td class="r"><b>'+r.sold+'</b></td></tr>';
+    var sh=atSh(id);
+    if(typeof q==="number") totQ+=q; if(typeof sh==="number") totSh+=sh; totS+=r.sold;
+    if(!r.sold && (q===0||q==="—") && !sh && !r.live) return;
+    h+='<tr><td>'+esc(r.t)+(r.f?' <span class="tiny">'+r.f+'</span>':'')+'</td><td class="r">'+q+'</td><td class="r">'+sh+'</td><td class="r"><b>'+r.sold+'</b></td></tr>';
   });
-  h+='<tr><td><b>Total</b></td><td class="r"><b>'+(qKnown?totQ:"—")+'</b></td><td class="r"><b>'+totS+'</b></td></tr></table>';
+  h+='<tr><td><b>Total</b></td><td class="r"><b>'+(qKnown?totQ:"—")+'</b></td><td class="r"><b>'+(shKnown?totSh:"—")+'</b></td><td class="r"><b>'+totS+'</b></td></tr></table>';
   h+='<div class="tiny" style="margin:6px 0 14px;">'
-    +(LEDGER_YEAR===cy ? 'QTY = on your shelf now (shop copies not included).' : (snap ? 'QTY = your '+LEDGER_YEAR+' year-end count.' : 'No year-end count saved for '+LEDGER_YEAR+'.'))
+    +(LEDGER_YEAR===cy ? 'On hand + consignment = every copy you own.' : (snap ? 'QTY = your '+LEDGER_YEAR+' year-end count.' : 'No year-end count saved for '+LEDGER_YEAR+'.'))
     +(LEDGER_YEAR===cy && ye ? ' Year-end count saved '+new Date(ye.ts).toLocaleDateString()+'.' : '')
     +' Total sold = events + shops + sales from counts'+(S.invoices.length?' + invoices':'')+'.</div>';
   h+='<div class="grid2">'
