@@ -258,6 +258,22 @@
       margin-bottom: 32px;
     }
 
+    .hero-preorder {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: -18px 0 28px;
+    }
+
+    .hero-preorder a {
+      color: #fff;
+      text-decoration: none;
+      border-bottom: 1px solid var(--pink);
+      padding-bottom: 2px;
+      transition: color 0.2s;
+    }
+
+    .hero-preorder a:hover { color: var(--pink); }
+
     .hero-buttons {
       display: flex;
       flex-wrap: wrap;
@@ -581,6 +597,8 @@
         <p class="hero-byline">A Novel by L.L. Kirchner</p>
         <p class="hero-tagline">Same hair. Same clothes.<br>Same alibi.</p>
         <p class="hero-formats">Coming to Kindle Unlimited &amp; Paperback &middot; January 2027</p>
+        <!-- PREORDER: direct shop, Stripe payment link ($4.99 ebook) -->
+        <p class="hero-preorder"><a href="https://buy.stripe.com/eVq9ASdNUgHL957fSEbII0m" target="_blank" rel="noopener">Click here to preorder</a></p>
         <div class="hero-buttons">
           <a href="https://llkirchner.myflodesk.com/heiress" class="btn btn-solid" target="_blank" rel="noopener">Get the Cover Reveal</a>
           <a href="#details" class="btn btn-outline-light">Book Details</a>
