@@ -234,6 +234,7 @@ a.btn-disabled:hover { border-color: #cfc9bc; color: #918c7d; }
 .signed-note { font-size: 0.75rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #555; margin-bottom: 1rem; }
 .head-buttons { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.4rem; }
 .price-line { font-size: 0.85rem; color: #444; margin-bottom: 0.9rem; line-height: 1.6; }
+.price-line .was { color: #999; margin-right: 0.35rem; }
 .price-line b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.25rem; letter-spacing: 0.5px; color: var(--dark); }
 
 .welcome-buttons { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
@@ -343,10 +344,10 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
         <h3>The Critic</h3>
         <p class="desc">He took her column. Then someone poisoned him. She didn't do it &mdash; she's pretty sure &mdash; but her mental health history has a way of making her doubt herself. And if she can't trust her own memory, how is she supposed to prove her innocence?</p>
         <p class="praise"><span class="praise-label">Praise for The Critic</span>&ldquo;red herrings galore, and nonstop &rsquo;90s nostalgia in this entertaining, clever thriller.&hellip; A bona fide win.&rdquo; &mdash;Jaime Lynn Hendricks, <em>Their Double Lives</em></p>
-        <p class="price-line">E-book <b>$4.99</b><br>Signed Paperback <b>$17.99</b> <span class="ship">+ $1 shipping</span></p>
+        <p class="price-line">E-book <span data-sale-price="critic"><b>$4.99</b></span><br>Signed Paperback <b>$17.99</b> <span class="ship">+ $1 shipping</span></p>
         <div class="card-cta">
           <!-- BUY LINK: The Critic ebook ($4.99) -->
-          <a href="https://buy.stripe.com/fZubJ0fW2dvz6WZ49WbII0a" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
+          <a href="https://buy.stripe.com/fZubJ0fW2dvz6WZ49WbII0a" data-sale-button="critic" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
           <!-- BUY LINK: The Critic signed paperback ($17.99 + $1 shipping) -->
           <a href="https://buy.stripe.com/9B69ASeRY4Z34OR7m8bII0c" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
           <p class="checkout-note">Secure Stripe checkout</p>
@@ -360,10 +361,10 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
         <p class="card-tag">Book Two</p>
         <h3>Now Entering the Chat</h3>
         <p class="desc">The university hired her to make a university scandal disappear. They&rsquo;ll regret it.</p>
-        <p class="price-line">E-book <b>$4.99</b><br>Signed Paperback <b>$17.99</b> <span class="ship">+ $1 shipping</span></p>
+        <p class="price-line">E-book <span data-sale-price="netc"><b>$4.99</b></span><br>Signed Paperback <b>$17.99</b> <span class="ship">+ $1 shipping</span></p>
         <div class="card-cta">
           <!-- BUY LINK: Now Entering the Chat ebook ($4.99) -->
-          <a href="https://buy.stripe.com/aFa4gyfW28bfgxz9ugbII06" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
+          <a href="https://buy.stripe.com/aFa4gyfW28bfgxz9ugbII06" data-sale-button="netc" class="btn btn-solid" target="_blank" rel="noopener">Buy E-book</a>
           <!-- BUY LINK: Now Entering the Chat signed paperback ($17.99 + $1 shipping) -->
           <a href="https://buy.stripe.com/7sY4gyh06637gxz35SbII0e" class="btn btn-solid" target="_blank" rel="noopener">Buy Signed Paperback</a>
           <p class="checkout-note">Secure Stripe checkout</p>
@@ -605,6 +606,50 @@ footer p { font-size: 0.75rem; color: rgba(245,242,235,0.4); letter-spacing: 0.0
   </div>
   <p>&copy; 2026 L.L. Kirchner. All rights reserved.</p>
 </footer>
+
+<!-- PROMO PRICES: e-book prices and buttons change by date (Eastern time). Outside these dates the regular $4.99 shows. -->
+<script>
+(function () {
+  var sales = {
+    critic: [
+      { from: '2026-12-27', to: '2027-01-10', price: 'FREE', link: 'https://dl.bookfunnel.com/xtjsgydxqm', button: 'Get Free E-book' },
+      { from: '2027-01-11', to: '2027-01-17', price: '$0.99', link: 'https://buy.stripe.com/aFabJ04dkdvz3KN5e0bII0o' },
+      { from: '2027-01-18', to: '2027-01-24', price: '$1.99', link: 'https://buy.stripe.com/bJe5kCfW20INdlnbCobII0p' },
+      { from: '2027-01-25', to: '2027-01-31', price: '$2.99', link: 'https://buy.stripe.com/28EeVcbFM77b957cGsbII0q' },
+      { from: '2027-02-01', to: '2027-02-07', price: '$3.99', link: 'https://buy.stripe.com/9B66oG39gdvza9b8qcbII0r' }
+    ],
+    netc: [
+      { from: '2026-12-27', to: '2027-01-03', price: '$3.99', link: 'https://buy.stripe.com/eVq00i6lsgHLgxz9ugbII0u' },
+      { from: '2027-01-04', to: '2027-01-10', price: '$1.99', link: 'https://buy.stripe.com/00w7sK118ajnbdffSEbII0s' },
+      { from: '2027-01-11', to: '2027-01-17', price: '$2.99', link: 'https://buy.stripe.com/aFadR87pw4Z31CF49WbII0t' },
+      { from: '2027-01-18', to: '2027-01-24', price: '$3.99', link: 'https://buy.stripe.com/eVq00i6lsgHLgxz9ugbII0u' }
+    ]
+  };
+  var regular = {};
+  function today() {
+    var p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return p.year + '-' + p.month + '-' + p.day;
+  }
+  function update() {
+    var day = today();
+    Object.keys(sales).forEach(function (book) {
+      var price = document.querySelector('[data-sale-price="' + book + '"]');
+      var button = document.querySelector('[data-sale-button="' + book + '"]');
+      if (!price || !button) return;
+      if (!regular[book]) regular[book] = { price: price.innerHTML, link: button.href, button: button.textContent };
+      var now = sales[book].filter(function (s) { return day >= s.from && day <= s.to; })[0];
+      price.innerHTML = now ? '<s class="was">$4.99</s><b>' + now.price + '</b>' : regular[book].price;
+      button.href = now ? now.link : regular[book].link;
+      button.textContent = (now && now.button) || regular[book].button;
+    });
+  }
+  update();
+  setInterval(update, 60000);
+  document.addEventListener('visibilitychange', update);
+})();
+</script>
 
 </body>
 </html>
